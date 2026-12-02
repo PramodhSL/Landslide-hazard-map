@@ -56,9 +56,10 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.msHr        = document.getElementById('ms-hr');
     DOM.msView      = document.getElementById('ms-view');
     // Layer checkboxes
-    DOM.layer10k    = document.getElementById('layer-10k');
-    DOM.layer50k    = document.getElementById('layer-50k');
-    DOM.layerInsp   = document.getElementById('layer-inspection');
+    DOM.layer10k     = document.getElementById('layer-10k');
+    DOM.layer50k     = document.getElementById('layer-50k');
+    DOM.layerMlKegalle = document.getElementById('layer-ml-kegalle');
+    DOM.layerInsp    = document.getElementById('layer-inspection');
     DOM.layerTiz10k = document.getElementById('layer-tiz');
     DOM.layerTiz50k = document.getElementById('layer-tiz-50k');
     DOM.layerDrone  = document.getElementById('layer-drone-surveys');
@@ -70,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.legendContainer = document.getElementById('legend');
     DOM.legendHazard    = document.getElementById('legend-section-hazard');
     DOM.legBaseHazard   = document.getElementById('leg-item-base-hazard');
+    DOM.legMlDisclaimer = document.getElementById('leg-item-ml-disclaimer');
     DOM.legTiz          = document.getElementById('leg-item-tiz');
     DOM.legendContext   = document.getElementById('legend-section-context');
     DOM.legDrone        = document.getElementById('leg-item-drone');
@@ -230,6 +232,7 @@ map.on('load', () => {
     map.addLayer({ id: 'z-index-1-base', type: 'background', layout: { visibility: 'none' } });
     map.addLayer({ id: 'z-index-2-hazards_50k', type: 'background', layout: { visibility: 'none' } });
     map.addLayer({ id: 'z-index-3-hazards_10k', type: 'background', layout: { visibility: 'none' } });
+    map.addLayer({ id: 'z-index-3b-hazards_ml', type: 'background', layout: { visibility: 'none' } });
     map.addLayer({ id: 'z-index-4-zones', type: 'background', layout: { visibility: 'none' } }); // Red/Yellow
     map.addLayer({ id: 'z-index-5-overlays', type: 'background', layout: { visibility: 'none' } }); // Contours, Satellite
     map.addLayer({ id: 'z-index-6-top', type: 'background', layout: { visibility: 'none' } }); // Inspection
@@ -301,6 +304,40 @@ map.on('load', () => {
             // Click & cursor handlers are managed by the unified canvas click listener (no per-layer binding needed)
         }
     }
+
+    // Kegalle Hybrid ML Susceptibility (2m Raster PMTiles) - lazy loaded
+    window.hazardMlKegalleLoaded = false;
+    window.loadHazardMlKegalle = function () {
+        if (window.hazardMlKegalleLoaded) return;
+        window.hazardMlKegalleLoaded = true;
+
+        if (!map.getSource('hazard_ml_kegalle')) {
+            map.addSource('hazard_ml_kegalle', {
+                type: 'raster',
+                url: `pmtiles://${DATA_BASE_URL}/kegalle_ml_susceptibility.pmtiles`,
+                tileSize: 256,
+                attribution: 'NBRO (ML Hybrid 2m)'
+            });
+
+            const opEl = document.getElementById('opacity-ml-kegalle');
+            const initOpacity = opEl ? (parseInt(opEl.value, 10) / 100) : 0.6;
+            const cbEl = document.getElementById('layer-ml-kegalle');
+
+            map.addLayer({
+                'id': 'hazard_ml_kegalle_layer',
+                'type': 'raster',
+                'source': 'hazard_ml_kegalle',
+                'paint': {
+                    'raster-opacity': initOpacity,
+                    'raster-resampling': 'nearest',
+                    'raster-fade-duration': 0
+                },
+                'layout': {
+                    'visibility': (cbEl && cbEl.checked) ? 'visible' : 'none'
+                }
+            }, 'z-index-3b-hazards_ml');
+        }
+    };
 
     // Auto-load 1:10k when zoomed in (zoom level 12+) — B6 FIX: fast inline flag check before getZoom()
     // UX-ZOOM-HINT: Smart layer zoom hint banner manager for all constrained layers
@@ -833,6 +870,7 @@ map.on('load', () => {
     // Auto-load any lazy layers whose checkboxes were checked before map.on('load') fired
     const lazyBootLoaders = [
         ['layer-10k', () => !window.hazard10kLoaded && window.loadHazard10k && window.loadHazard10k()],
+        ['layer-ml-kegalle', () => !window.hazardMlKegalleLoaded && window.loadHazardMlKegalle && window.loadHazardMlKegalle()],
         ['layer-contours', () => !window.contoursLoaded && window.loadContours && window.loadContours()],
         ['layer-inspection', () => !window.inspectionLoaded && window.loadInspection && window.loadInspection()],
         ['layer-tiz', () => !window.tizZonesLoaded && window.loadTizzones && window.loadTizzones()],
@@ -859,6 +897,8 @@ map.on('load', () => {
         const msg = (e.error && e.error.message) ? e.error.message : '';
         if (msg.includes('inspection_reports')) {
             showToast('⚠️ Inspection Reports failed to load. Check R2 bucket.', 'error');
+        } else if (msg.includes('kegalle_ml_susceptibility')) {
+            showToast('⚠️ Kegalle ML Map failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('404')) {
             console.warn('Map source error (404):', msg);
         }
@@ -1235,6 +1275,48 @@ safeAddEventListener('opacity-50k', 'input', (e) => {
     const opacity = parseInt(e.target.value) / 100;
     if (map.getLayer('hazard_50k_fill')) {
         map.setPaintProperty('hazard_50k_fill', 'fill-opacity', opacity);
+    }
+});
+
+const KEGALLE_ML_BOUNDS = [[80.1458, 6.8291], [80.5487, 7.3964]];
+
+safeAddEventListener('layer-ml-kegalle', 'change', (e) => {
+    if (e.target.checked) {
+        showToast(
+            '⚠️ <b>INTERNAL USE ONLY</b><br><br>The ML Susceptibility Map (Kegalle) is a preliminary, machine-learning-derived product requiring field verification and further fine-tuning. This dataset is restricted to internal institutional use only as a decision-support tool and should not be used independently or considered as a final or authoritative assessment.',
+            'warning'
+        );
+        if (!window.hazardMlKegalleLoaded && typeof window.loadHazardMlKegalle === 'function') {
+            window.loadHazardMlKegalle();
+        }
+        const b = map.getBounds();
+        const overlapsKegalle = b.getWest() <= 80.5487 && b.getEast() >= 80.1458 && b.getSouth() <= 7.3964 && b.getNorth() >= 6.8291;
+        if (!overlapsKegalle || map.getZoom() < 9.5) {
+            map.fitBounds(KEGALLE_ML_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
+        }
+    }
+    if (map.getLayer('hazard_ml_kegalle_layer')) {
+        map.setLayoutProperty('hazard_ml_kegalle_layer', 'visibility', e.target.checked ? 'visible' : 'none');
+    }
+    updateMaxZoom();
+});
+
+safeAddEventListener('zoom-ml-kegalle', 'click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const cb = document.getElementById('layer-ml-kegalle');
+    if (cb && !cb.checked) {
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change'));
+    } else {
+        map.fitBounds(KEGALLE_ML_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
+    }
+});
+
+safeAddEventListener('opacity-ml-kegalle', 'input', (e) => {
+    const opacity = parseInt(e.target.value, 10) / 100;
+    if (map.getLayer('hazard_ml_kegalle_layer')) {
+        map.setPaintProperty('hazard_ml_kegalle_layer', 'raster-opacity', opacity);
     }
 });
 
@@ -2533,6 +2615,7 @@ const shareBtn = document.getElementById('share-btn');
 const SHARE_LAYER_MAP = {
     '10k': 'layer-10k',
     '50k': 'layer-50k',
+    'mlkeg': 'layer-ml-kegalle',
     'insp': 'layer-inspection',
     'drone': 'layer-drone-surveys',
     'arg': 'layer-arg-locations',
@@ -2765,7 +2848,12 @@ function updateLegend() {
     // Hazard Group
     const show10k = (DOM.layer10k || document.getElementById('layer-10k'))?.checked || false;
     const show50k = (DOM.layer50k || document.getElementById('layer-50k'))?.checked || false;
-    const showBaseHazard = show10k || show50k;
+    const showMlKegalle = (DOM.layerMlKegalle || document.getElementById('layer-ml-kegalle'))?.checked || false;
+    const showBaseHazard = show10k || show50k || showMlKegalle;
+    const showFullLhzmLegend = show10k || show50k;
+    document.querySelectorAll('#leg-item-base-hazard .non-ml-hazard').forEach(el => {
+        el.style.display = showFullLhzmLegend ? '' : 'none';
+    });
     const showTiz10k = (DOM.layerTiz10k || document.getElementById('layer-tiz'))?.checked || false;
     const showTiz50k = (DOM.layerTiz50k || document.getElementById('layer-tiz-50k'))?.checked || false;
     const showTiz = showTiz10k || showTiz50k;
@@ -2777,6 +2865,8 @@ function updateLegend() {
     if (legBase) legBase.style.display = showBaseHazard ? 'block' : 'none';
     const legTiz = DOM.legTiz || document.getElementById('leg-item-tiz');
     if (legTiz) legTiz.style.display = showTiz ? 'flex' : 'none';
+    const legMlDisc = DOM.legMlDisclaimer || document.getElementById('leg-item-ml-disclaimer');
+    if (legMlDisc) legMlDisc.style.display = showMlKegalle ? 'flex' : 'none';
 
     // Context Group
     const showDrone = (DOM.layerDrone || document.getElementById('layer-drone-surveys'))?.checked || false;
@@ -3924,6 +4014,7 @@ function applyAdvancedFilters() {
 // =====================================================
 (function() {
     const lazyLayers = [
+        { toggleId: 'layer-ml-kegalle',    loaderFn: () => window.loadHazardMlKegalle && window.loadHazardMlKegalle(), layerId: 'hazard_ml_kegalle_layer' },
         { toggleId: 'layer-inspection',    loaderFn: () => window.loadInspection && window.loadInspection(),     layerId: 'inspection_points' },
         { toggleId: 'layer-drone-surveys', loaderFn: () => window.loadDroneSurveys && window.loadDroneSurveys(), layerId: 'drone_surveys_points' },
         { toggleId: 'layer-arg-locations', loaderFn: () => window.loadARGLayers && window.loadARGLayers(),       layerId: 'arg_locations_points' },

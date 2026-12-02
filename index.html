@@ -5,7 +5,7 @@
     <script>
         // Force aggressive cache purge for returning users (safe against mobile storage restriction loops)
         // ⚠️ DEPLOY-1: When bumping version, also update CACHE_NAME in sw.js and style.css?v= in index.html
-        const APP_VERSION = "v88";
+        const APP_VERSION = "v90";
         try {
             if (localStorage.getItem('lhmpVersion') !== APP_VERSION && !window.location.search.includes('update=')) {
                 localStorage.setItem('lhmpVersion', APP_VERSION);
@@ -47,16 +47,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://pub-ee4ee353c00e4a7dbe74d0b5339e82b0.r2.dev" crossorigin>
     <!-- PERF-MOB-5: Preload critical local scripts & styles so browser downloads them in parallel with HTML parsing -->
-    <link rel="preload" href="maplibre-gl.js?v=88" as="script" fetchpriority="high">
-    <link rel="preload" href="maplibre-gl.css?v=88" as="style">
-    <link rel="preload" href="pmtiles.js?v=88" as="script">
-    <link rel="preload" href="app.js?v=88" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.js?v=90" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.css?v=90" as="style">
+    <link rel="preload" href="pmtiles.js?v=90" as="script">
+    <link rel="preload" href="app.js?v=90" as="script" fetchpriority="high">
 
     <!-- Google Fonts Async Load (Non-render-blocking, zero SW mismatch) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-    <link href="maplibre-gl.css?v=88" rel="stylesheet" />
-    <link href="style.css?v=88" rel="stylesheet" />
+    <link href="maplibre-gl.css?v=90" rel="stylesheet" />
+    <link href="style.css?v=90" rel="stylesheet" />
 </head>
 
 <body>
@@ -273,6 +273,25 @@
                     <div class="opacity-control">
                         <span class="opacity-label">Opacity</span>
                         <input type="range" id="opacity-50k" min="0" max="100" value="60">
+                    </div>
+                    <div class="layer-toggle" style="align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                                <span class="layer-label">ML Susceptibility (Kegalle)</span>
+                                <span id="zoom-ml-kegalle" title="Click to zoom to Kegalle District" style="font-size:0.65rem; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">NEW · 2m</span>
+                            </div>
+                            <div style="font-size: 0.65rem; color: #ef4444; font-style: italic; margin-top: 4px;">
+                                ⚠️ INTERNAL USE ONLY – FIELD VERIFICATION &amp; FINE-TUNING NEEDED
+                            </div>
+                        </div>
+                        <label class="toggle-switch" style="margin-top: 2px;">
+                            <input type="checkbox" id="layer-ml-kegalle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="opacity-control">
+                        <span class="opacity-label">Opacity</span>
+                        <input type="range" id="opacity-ml-kegalle" min="0" max="100" value="60">
                     </div>
                     <div class="layer-toggle">
                         <span class="layer-label" style="display:flex; align-items:center; gap:6px;">
@@ -550,15 +569,21 @@
                     </div>
                 </div>
                 
+                <div id="leg-item-ml-disclaimer" style="display:none; flex-direction:column; gap:2px; margin-bottom:8px; padding:5px 8px; background:rgba(239,68,68,0.08); border-left:2px solid #ef4444; border-radius:4px;">
+                    <div style="font-weight:600; color:#34d399; font-size:0.78rem;">ML Susceptibility (Kegalle · 2m)</div>
+                    <div style="font-size:0.65rem; color:#ef4444; font-style:italic;">
+                        ⚠️ INTERNAL USE ONLY – FIELD VERIFICATION &amp; FINE-TUNING NEEDED
+                    </div>
+                </div>
                 <div id="leg-item-base-hazard">
                     <div class="legend-item-row"><i style="background: rgb(99, 0, 0)"></i> Landslide most likely to occur</div>
-                    <div class="legend-item-row"><i style="background: rgb(230, 0, 0)"></i> Landslides have been occurred in the Past</div>
+                    <div class="legend-item-row non-ml-hazard"><i style="background: rgb(230, 0, 0)"></i> Landslides have been occurred in the Past</div>
                     <div class="legend-item-row"><i style="background: rgb(254, 172, 0)"></i> Landslide are to be expected</div>
                     <div class="legend-item-row"><i style="background: rgb(254, 244, 141)"></i> Modest level of landslide hazard exist</div>
                     <div class="legend-item-row"><i style="background: rgb(165, 254, 164)"></i> Landslides not likely to occur</div>
-                    <div class="legend-item-row"><i style="background: rgb(128, 128, 128)"></i> Not mapped</div>
-                    <div class="legend-item-row"><i style="background: rgb(165, 0, 230)"></i> Subsidence & Rockfall</div>
-                    <div class="legend-item-row"><i style="background: rgb(115, 223, 255)"></i> Water Bodies</div>
+                    <div class="legend-item-row non-ml-hazard"><i style="background: rgb(128, 128, 128)"></i> Not mapped</div>
+                    <div class="legend-item-row non-ml-hazard"><i style="background: rgb(165, 0, 230)"></i> Subsidence & Rockfall</div>
+                    <div class="legend-item-row non-ml-hazard"><i style="background: rgb(115, 223, 255)"></i> Water Bodies</div>
                 </div>
             </div>
 
@@ -720,9 +745,9 @@
 
     <!-- Local MapLibre GL (bundled for instant offline/PWA readiness) -->
     <!-- PERF-MOB-5: defer allows parallel download, executes in order after DOM parse -->
-    <script src="maplibre-gl.js?v=88" defer></script>
-    <script src="pmtiles.js?v=88" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
-    <script src="app.js?v=88" defer></script>
+    <script src="maplibre-gl.js?v=90" defer></script>
+    <script src="pmtiles.js?v=90" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
+    <script src="app.js?v=90" defer></script>
 </body>
 
 </html>
