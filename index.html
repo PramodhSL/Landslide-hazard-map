@@ -5,7 +5,7 @@
     <script>
         // Force aggressive cache purge for returning users (safe against mobile storage restriction loops)
         // ⚠️ DEPLOY-1: When bumping version, also update CACHE_NAME in sw.js and style.css?v= in index.html
-        const APP_VERSION = "v92";
+        const APP_VERSION = "v93";
         try {
             if (localStorage.getItem('lhmpVersion') !== APP_VERSION && !window.location.search.includes('update=')) {
                 localStorage.setItem('lhmpVersion', APP_VERSION);
@@ -47,16 +47,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://pub-ee4ee353c00e4a7dbe74d0b5339e82b0.r2.dev" crossorigin>
     <!-- PERF-MOB-5: Preload critical local scripts & styles so browser downloads them in parallel with HTML parsing -->
-    <link rel="preload" href="maplibre-gl.js?v=92" as="script" fetchpriority="high">
-    <link rel="preload" href="maplibre-gl.css?v=92" as="style">
-    <link rel="preload" href="pmtiles.js?v=92" as="script">
-    <link rel="preload" href="app.js?v=92" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.js?v=93" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.css?v=93" as="style">
+    <link rel="preload" href="pmtiles.js?v=93" as="script">
+    <link rel="preload" href="app.js?v=93" as="script" fetchpriority="high">
 
     <!-- Google Fonts Async Load (Non-render-blocking, zero SW mismatch) -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-    <link href="maplibre-gl.css?v=92" rel="stylesheet" />
-    <link href="style.css?v=92" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    </noscript>
+    <link href="maplibre-gl.css?v=93" rel="stylesheet" />
+    <link href="style.css?v=93" rel="stylesheet" />
 </head>
 
 <body>
@@ -95,17 +98,19 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
                     </span>
-                    <input type="text" id="search-input" placeholder="Search location in Sri Lanka..." autocomplete="off">
+                    <input type="text" id="search-input" placeholder="Search location in Sri Lanka..."
+                        autocomplete="off">
                     <button id="clear-search">×</button>
                 </div>
                 <div id="search-results"></div>
             </div>
-            
+
             <!-- Advanced Query Panel (Initially Hidden) -->
             <div id="advanced-query-panel" class="advanced-query-panel" style="display: none;">
                 <div class="query-header" style="justify-content: space-between;">
                     <span>🔍 Filter Investigations</span>
-                    <button id="close-query-btn" style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
+                    <button id="close-query-btn"
+                        style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
                 </div>
                 <div class="query-filters">
                     <select id="query-district" class="query-select">
@@ -138,7 +143,8 @@
             <div class="dashboard-header" id="dashboard-toggle">
                 <h3>📊 Executive Summary</h3>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <button id="toggle-filter-btn" class="dashboard-filter-btn" title="Show or hide filters">🔍 Filter</button>
+                    <button id="toggle-filter-btn" class="dashboard-filter-btn" title="Show or hide filters">🔍
+                        Filter</button>
                     <button class="dashboard-toggle-btn">▼</button>
                 </div>
             </div>
@@ -152,7 +158,8 @@
                         <div class="kpi-title">👁 In View</div>
                         <div class="kpi-value" id="kpi-mapped">—</div>
                     </div>
-                    <div class="kpi-card" style="border-color: rgba(239, 68, 68, 0.4);" title="High Risk Sites in current view">
+                    <div class="kpi-card" style="border-color: rgba(239, 68, 68, 0.4);"
+                        title="High Risk Sites in current view">
                         <div class="kpi-title">🔴 High Risk</div>
                         <div class="kpi-value" id="kpi-hr" style="color: #f87171;">—</div>
                     </div>
@@ -166,11 +173,16 @@
                     </div>
                 </div>
                 <!-- Risk breakdown mini-bar -->
-                <div id="risk-bar-container" style="height:8px; border-radius:6px; overflow:hidden; display:none; gap:1px; margin-top:-4px;">
-                    <div id="risk-bar-hr" style="background:#ef4444; height:100%; transition:width 0.4s ease; min-width:0;"></div>
-                    <div id="risk-bar-mr" style="background:#eab308; height:100%; transition:width 0.4s ease; min-width:0;"></div>
-                    <div id="risk-bar-lr" style="background:#22c55e; height:100%; transition:width 0.4s ease; min-width:0;"></div>
-                    <div id="risk-bar-none" style="background:#475569; height:100%; transition:width 0.4s ease; min-width:0;"></div>
+                <div id="risk-bar-container"
+                    style="height:8px; border-radius:6px; overflow:hidden; display:none; gap:1px; margin-top:-4px;">
+                    <div id="risk-bar-hr"
+                        style="background:#ef4444; height:100%; transition:width 0.4s ease; min-width:0;"></div>
+                    <div id="risk-bar-mr"
+                        style="background:#eab308; height:100%; transition:width 0.4s ease; min-width:0;"></div>
+                    <div id="risk-bar-lr"
+                        style="background:#22c55e; height:100%; transition:width 0.4s ease; min-width:0;"></div>
+                    <div id="risk-bar-none"
+                        style="background:#475569; height:100%; transition:width 0.4s ease; min-width:0;"></div>
                 </div>
                 <div class="district-table-wrapper">
                     <table class="district-table">
@@ -185,12 +197,14 @@
                         </thead>
                         <tbody id="district-tbody">
                             <tr>
-                                <td colspan="5" style="text-align: center; color: #94a3b8; padding: 12px 0;">Pan map to see incidents</td>
+                                <td colspan="5" style="text-align: center; color: #94a3b8; padding: 12px 0;">Pan map to
+                                    see incidents</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <div id="dashboard-footer" style="font-size:0.65rem; color:#475569; text-align:right; margin-top:4px;">—</div>
+                <div id="dashboard-footer" style="font-size:0.65rem; color:#475569; text-align:right; margin-top:4px;">—
+                </div>
             </div>
         </div>
     </div>
@@ -247,9 +261,12 @@
                 </div>
                 <div class="layer-content">
                     <div class="layer-toggle">
-                        <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                        <div
+                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">LHZM 1:10,000</span>
-                            <span style="font-size:0.65rem; background:rgba(139,92,246,0.2); color:#a78bfa; padding:1px 6px; border-radius:4px; font-weight:600;">Zoom 12+</span>
+                            <span
+                                style="font-size:0.65rem; background:rgba(139,92,246,0.2); color:#a78bfa; padding:1px 6px; border-radius:4px; font-weight:600;">Zoom
+                                12+</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-10k" checked>
@@ -261,9 +278,12 @@
                         <input type="range" id="opacity-10k" min="0" max="100" value="60">
                     </div>
                     <div class="layer-toggle">
-                        <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                        <div
+                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">LHZM 1:50,000</span>
-                            <span style="font-size:0.65rem; background:rgba(100,116,139,0.2); color:#94a3b8; padding:1px 6px; border-radius:4px; font-weight:500;">Zoom 7-14</span>
+                            <span
+                                style="font-size:0.65rem; background:rgba(100,116,139,0.2); color:#94a3b8; padding:1px 6px; border-radius:4px; font-weight:500;">Zoom
+                                7-14</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-50k" checked>
@@ -285,6 +305,13 @@
                             <span class="slider"></span>
                         </label>
                     </div>
+                    <div class="layer-toggle">
+                        <span class="layer-label">Satellite Detected Landslides</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="layer-satellite-ls">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
                 </div>
             </div>
 
@@ -296,9 +323,12 @@
                 </div>
                 <div class="layer-content">
                     <div class="layer-toggle">
-                        <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                        <div
+                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">ML Susceptibility (Kegalle)</span>
-                            <span id="zoom-ml-kegalle" title="Click to zoom to Kegalle District" style="font-size:0.65rem; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">2m · Kegalle</span>
+                            <span id="zoom-ml-kegalle" title="Click to zoom to Kegalle District"
+                                style="font-size:0.65rem; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">2m
+                                · Kegalle</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-ml-kegalle">
@@ -311,9 +341,12 @@
                     </div>
 
                     <div class="layer-toggle">
-                        <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                        <div
+                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">ML Susceptibility (ALOS)</span>
-                            <span id="zoom-ml-alos" title="Click to zoom to ALOS Clipped Coverage" style="font-size:0.65rem; background:rgba(6,182,212,0.2); color:#22d3ee; border:1px solid rgba(6,182,212,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">12.5m · Regional</span>
+                            <span id="zoom-ml-alos" title="Click to zoom to ALOS Clipped Coverage"
+                                style="font-size:0.65rem; background:rgba(6,182,212,0.2); color:#22d3ee; border:1px solid rgba(6,182,212,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">12.5m
+                                · Regional</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-ml-alos">
@@ -339,9 +372,12 @@
                 </div>
                 <div class="layer-content">
                     <div class="layer-toggle">
-                        <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                        <div
+                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">TIZ 1:10,000</span>
-                            <span style="font-size:0.65rem; background:rgba(139,92,246,0.2); color:#a78bfa; padding:1px 6px; border-radius:4px; font-weight:600;">Zoom 12+</span>
+                            <span
+                                style="font-size:0.65rem; background:rgba(139,92,246,0.2); color:#a78bfa; padding:1px 6px; border-radius:4px; font-weight:600;">Zoom
+                                12+</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-tiz">
@@ -350,9 +386,12 @@
                     </div>
 
                     <div class="layer-toggle">
-                        <div style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                        <div
+                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">TIZ 1:50,000</span>
-                            <span style="font-size:0.65rem; background:rgba(100,116,139,0.2); color:#94a3b8; padding:1px 6px; border-radius:4px; font-weight:500;">Zoom 7-14</span>
+                            <span
+                                style="font-size:0.65rem; background:rgba(100,116,139,0.2); color:#94a3b8; padding:1px 6px; border-radius:4px; font-weight:500;">Zoom
+                                7-14</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-tiz-50k">
@@ -391,11 +430,14 @@
 
                     <div class="layer-toggle" style="align-items: flex-start;">
                         <div style="flex: 1;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
+                            <div
+                                style="display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                                 <span class="layer-label" style="display:flex; align-items:center; gap:6px;">
                                     🌧️ ECMWF Predicted Rain
                                 </span>
-                                <span style="font-size:0.65rem; background:rgba(59,130,246,0.25); color:#60a5fa; padding:1px 6px; border-radius:4px; font-weight:600; border:1px solid rgba(59,130,246,0.4);">9 km Forecast</span>
+                                <span
+                                    style="font-size:0.65rem; background:rgba(59,130,246,0.25); color:#60a5fa; padding:1px 6px; border-radius:4px; font-weight:600; border:1px solid rgba(59,130,246,0.4);">9
+                                    km Forecast</span>
                             </div>
                             <div style="font-size: 0.65rem; color: #94a3b8; margin-top: 3px;">
                                 🔮 72h numerical rainfall prediction (Not recorded gauge data)
@@ -427,18 +469,12 @@
                     <div class="layer-toggle">
                         <span class="layer-label" style="display:flex; align-items:center; gap:6px; flex:1;">
                             🛸 Drone 3D Surveys
-                            <span style="font-size:0.65rem; background:rgba(6,182,212,0.2); color:#22d3ee; padding:1px 6px; border-radius:4px; font-weight:600; margin-left:auto; margin-right:8px;">3D Models</span>
+                            <span
+                                style="font-size:0.65rem; background:rgba(6,182,212,0.2); color:#22d3ee; padding:1px 6px; border-radius:4px; font-weight:600; margin-left:auto; margin-right:8px;">3D
+                                Models</span>
                         </span>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-drone-surveys">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="layer-toggle">
-                        <span class="layer-label">Satellite Detected Landslides</span>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="layer-satellite-ls">
                             <span class="slider"></span>
                         </label>
                     </div>
@@ -502,7 +538,9 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"></path>
-                        <path d="M7 3.34V5a3 3 0 0 0 3 3v0a2 2 0 0 1 2 2v0c0 1.1.9 2 2 2v0a2 2 0 0 0 2-2v0c0-1.1.9-2 2-2h3.17"></path>
+                        <path
+                            d="M7 3.34V5a3 3 0 0 0 3 3v0a2 2 0 0 1 2 2v0c0 1.1.9 2 2 2v0a2 2 0 0 0 2-2v0c0-1.1.9-2 2-2h3.17">
+                        </path>
                         <path d="M11 21.95V18a2 2 0 0 0-2-2v0a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"></path>
                         <circle cx="12" cy="12" r="10"></circle>
                     </svg>
@@ -513,7 +551,9 @@
                 <span class="tool-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        <polygon
+                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                        </polygon>
                     </svg>
                 </span>
                 <span class="tool-label">Saved Bookmarks</span>
@@ -535,7 +575,9 @@
                 <span class="tool-icon" style="background: linear-gradient(135deg, #64748b, #475569);">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                        <path
+                            d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3">
+                        </path>
                     </svg>
                 </span>
                 <span class="tool-label">Toggle Fullscreen</span>
@@ -571,8 +613,8 @@
     <div id="measure-result"
         style="display:none; color: #e2e8f0; font-size: 0.9rem; text-align: center; background: rgba(15,23,42,0.9); padding: 12px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.4); box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
         <div style="font-weight:600; margin-bottom:4px;">Distance</div>
-        <div style="font-size:1.2rem; margin-bottom:8px;"><span id="distance-value">0.00</span> <span
-                id="measure-unit" style="font-size:0.9rem; color:#94a3b8;">km</span></div>
+        <div style="font-size:1.2rem; margin-bottom:8px;"><span id="distance-value">0.00</span> <span id="measure-unit"
+                style="font-size:0.9rem; color:#94a3b8;">km</span></div>
         <div style="display:flex; gap:6px;">
             <button id="undo-measure"
                 style="flex:1; padding: 6px; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.4); border-radius:6px; color:#6ee7b7; cursor:pointer; font-size:0.82rem; transition:background 0.2s;">Undo</button>
@@ -594,13 +636,19 @@
                     <span class="legend-sub-chevron">▾</span>
                 </div>
                 <div class="legend-sub-body">
-                    <div class="legend-item-row"><i style="background: rgb(99, 0, 0)"></i> Landslide most likely to occur</div>
-                    <div class="legend-item-row"><i style="background: rgb(230, 0, 0)"></i> Landslides have been occurred in the Past</div>
-                    <div class="legend-item-row"><i style="background: rgb(254, 172, 0)"></i> Landslide are to be expected</div>
-                    <div class="legend-item-row"><i style="background: rgb(254, 244, 141)"></i> Modest level of landslide hazard exist</div>
-                    <div class="legend-item-row"><i style="background: rgb(165, 254, 164)"></i> Landslides not likely to occur</div>
+                    <div class="legend-item-row"><i style="background: rgb(99, 0, 0)"></i> Landslide most likely to
+                        occur</div>
+                    <div class="legend-item-row"><i style="background: rgb(230, 0, 0)"></i> Landslides have been
+                        occurred in the Past</div>
+                    <div class="legend-item-row"><i style="background: rgb(254, 172, 0)"></i> Landslide are to be
+                        expected</div>
+                    <div class="legend-item-row"><i style="background: rgb(254, 244, 141)"></i> Modest level of
+                        landslide hazard exist</div>
+                    <div class="legend-item-row"><i style="background: rgb(165, 254, 164)"></i> Landslides not likely to
+                        occur</div>
                     <div class="legend-item-row"><i style="background: rgb(128, 128, 128)"></i> Not mapped</div>
-                    <div class="legend-item-row"><i style="background: rgb(165, 0, 230)"></i> Subsidence &amp; Rockfall</div>
+                    <div class="legend-item-row"><i style="background: rgb(165, 0, 230)"></i> Subsidence &amp; Rockfall
+                    </div>
                     <div class="legend-item-row"><i style="background: rgb(115, 223, 255)"></i> Water Bodies</div>
                 </div>
             </div>
@@ -612,11 +660,16 @@
                     <span class="legend-sub-chevron">▾</span>
                 </div>
                 <div class="legend-sub-body">
-                    <div id="leg-ml-subtitle" style="font-size:0.72rem; color:#34d399; font-weight:600; margin-bottom:4px;">Kegalle (2m)</div>
-                    <div class="legend-item-row"><i style="background: rgb(99, 0, 0)"></i> Landslide most likely to occur</div>
-                    <div class="legend-item-row"><i style="background: rgb(254, 172, 0)"></i> Landslide are to be expected</div>
-                    <div class="legend-item-row"><i style="background: rgb(254, 244, 141)"></i> Modest level of landslide hazard exist</div>
-                    <div class="legend-item-row"><i style="background: rgb(165, 254, 164)"></i> Landslides not likely to occur</div>
+                    <div id="leg-ml-subtitle"
+                        style="font-size:0.72rem; color:#34d399; font-weight:600; margin-bottom:4px;">Kegalle (2m)</div>
+                    <div class="legend-item-row"><i style="background: rgb(99, 0, 0)"></i> Landslide most likely to
+                        occur</div>
+                    <div class="legend-item-row"><i style="background: rgb(254, 172, 0)"></i> Landslide are to be
+                        expected</div>
+                    <div class="legend-item-row"><i style="background: rgb(254, 244, 141)"></i> Modest level of
+                        landslide hazard exist</div>
+                    <div class="legend-item-row"><i style="background: rgb(165, 254, 164)"></i> Landslides not likely to
+                        occur</div>
                     <div style="font-size:0.65rem; color:#ef4444; font-style:italic; margin-top:4px; line-height:1.3;">
                         ⚠️ INTERNAL USE ONLY – FIELD VERIFICATION &amp; FINE-TUNING NEEDED
                     </div>
@@ -637,8 +690,10 @@
                         <i style="background:#FFFF00; border:1px solid #ca8a04;"></i> Yellow Zone (Moderate)
                     </div>
                     <div style="display:flex; flex-direction:column; gap:2px; padding-left:4px; margin-top:2px;">
-                        <span style="font-size:0.7rem; color:#a78bfa;">&#9632; TIZ 1:10,000 <i style="opacity:0.8; font-style:normal; color:#cbd5e1;">(Zoom 12+)</i></span>
-                        <span style="font-size:0.7rem; color:#94a3b8;">&#9632; TIZ 1:50,000 <i style="opacity:0.8; font-style:normal;">(Zoom 7-14)</i></span>
+                        <span style="font-size:0.7rem; color:#a78bfa;">&#9632; TIZ 1:10,000 <i
+                                style="opacity:0.8; font-style:normal; color:#cbd5e1;">(Zoom 12+)</i></span>
+                        <span style="font-size:0.7rem; color:#94a3b8;">&#9632; TIZ 1:50,000 <i
+                                style="opacity:0.8; font-style:normal;">(Zoom 7-14)</i></span>
                     </div>
                     <div style="font-size:0.65rem; color:#ef4444; font-style:italic; padding-top:4px; line-height:1.3;">
                         ⚠️ NOT FIELD VERIFIED – INTERNAL USE ONLY
@@ -653,9 +708,11 @@
                     <span class="legend-sub-chevron">▾</span>
                 </div>
                 <div class="legend-sub-body">
-                    <div id="leg-item-drone" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                    <div id="leg-item-drone"
+                        style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <span style="width:10px; height:10px; border-radius:50%; background:#06b6d4; border:1.5px solid #fff; box-shadow:0 0 6px rgba(6,182,212,0.8); display:inline-block;"></span>
+                            <span
+                                style="width:10px; height:10px; border-radius:50%; background:#06b6d4; border:1.5px solid #fff; box-shadow:0 0 6px rgba(6,182,212,0.8); display:inline-block;"></span>
                             <span style="font-size:0.85rem; color:#e2e8f0;">🛸 Drone 3D Surveys</span>
                         </div>
                         <label class="toggle-switch" style="transform: scale(0.8); margin: 0;">
@@ -665,12 +722,14 @@
                     </div>
 
                     <div id="leg-item-arg" style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; background:#1e293b; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; background:#1e293b; border:1px solid #fff; display:inline-block;"></span>
                         ARG Rain Gauges
                     </div>
 
                     <div id="leg-item-thiessen" style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; background:rgba(14, 165, 233, 0.4); border:1px solid #0284c7; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; background:rgba(14, 165, 233, 0.4); border:1px solid #0284c7; display:inline-block;"></span>
                         Thiessen Polygons
                     </div>
 
@@ -688,27 +747,33 @@
                 </div>
                 <div class="legend-sub-body">
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:#7f1d1d; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; border-radius:50%; background:#7f1d1d; border:1px solid #fff; display:inline-block;"></span>
                         High Risk (Priority 1)
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:#dc2626; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; border-radius:50%; background:#dc2626; border:1px solid #fff; display:inline-block;"></span>
                         High Risk (Priority 2)
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:#f87171; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; border-radius:50%; background:#f87171; border:1px solid #fff; display:inline-block;"></span>
                         High Risk (Priority 3)
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:#eab308; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; border-radius:50%; background:#eab308; border:1px solid #fff; display:inline-block;"></span>
                         Medium Risk
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:#22c55e; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; border-radius:50%; background:#22c55e; border:1px solid #fff; display:inline-block;"></span>
                         Low Risk
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-                        <span style="width:10px; height:10px; border-radius:50%; background:#2563eb; border:1px solid #fff; display:inline-block;"></span>
+                        <span
+                            style="width:10px; height:10px; border-radius:50%; background:#2563eb; border:1px solid #fff; display:inline-block;"></span>
                         Other / Uncategorized
                     </div>
                 </div>
@@ -729,20 +794,28 @@
                     <span class="weather-title">🌧️ ECMWF Predicted Rain</span>
                     <span class="weather-tag" id="weather-tag-info">9 km Forecast</span>
                 </div>
-                
+
                 <div class="weather-mode-pill">
-                    <button type="button" class="weather-mode-btn active" id="btn-weather-mode-rate" title="Predicted rainfall rate in mm/hour for this 1-hour interval">1h<span class="desktop-only-txt"> Predicted</span></button>
-                    <button type="button" class="weather-mode-btn" id="btn-weather-mode-acc3" title="Predicted 3-hour cumulative rainfall ending at selected time">3h<span class="desktop-only-txt"> Predicted</span></button>
-                    <button type="button" class="weather-mode-btn" id="btn-weather-mode-acc24" title="Predicted 24-hour cumulative rainfall ending at selected time (NBRO Early Warning Thresholds)">24h<span class="desktop-only-txt"> Predicted</span></button>
+                    <button type="button" class="weather-mode-btn active" id="btn-weather-mode-rate"
+                        title="Predicted rainfall rate in mm/hour for this 1-hour interval">1h<span
+                            class="desktop-only-txt"> Predicted</span></button>
+                    <button type="button" class="weather-mode-btn" id="btn-weather-mode-acc3"
+                        title="Predicted 3-hour cumulative rainfall ending at selected time">3h<span
+                            class="desktop-only-txt"> Predicted</span></button>
+                    <button type="button" class="weather-mode-btn" id="btn-weather-mode-acc24"
+                        title="Predicted 24-hour cumulative rainfall ending at selected time (NBRO Early Warning Thresholds)">24h<span
+                            class="desktop-only-txt"> Predicted</span></button>
                 </div>
-                
+
                 <div class="weather-header-actions">
                     <div class="weather-opacity-wrap" title="Layer Opacity">
                         <span class="weather-opacity-icon">🌓</span>
-                        <input type="range" id="weather-opacity-slider" min="10" max="100" value="75" class="weather-mini-slider">
+                        <input type="range" id="weather-opacity-slider" min="10" max="100" value="75"
+                            class="weather-mini-slider">
                         <span id="weather-opacity-val">75%</span>
                     </div>
-                    <button type="button" class="weather-btn-close" id="weather-close-btn" title="Close Player">✕</button>
+                    <button type="button" class="weather-btn-close" id="weather-close-btn"
+                        title="Close Player">✕</button>
                 </div>
             </div>
 
@@ -750,12 +823,15 @@
             <div class="weather-body">
                 <!-- Playback controls -->
                 <div class="weather-playback-controls">
-                    <button type="button" class="weather-step-btn" id="weather-step-prev" title="Step back 1 hour">⏮</button>
+                    <button type="button" class="weather-step-btn" id="weather-step-prev"
+                        title="Step back 1 hour">⏮</button>
                     <button type="button" class="weather-play-btn" id="weather-play-btn" title="Play / Pause forecast">
                         <span id="weather-play-icon">▶</span>
                     </button>
-                    <button type="button" class="weather-step-btn" id="weather-step-next" title="Step forward 1 hour">⏭</button>
-                    <button type="button" class="weather-step-btn weather-loop-btn active" id="weather-loop-btn" title="Repeat Mode: Continuous Loop (Click to Play Once)">🔁</button>
+                    <button type="button" class="weather-step-btn" id="weather-step-next"
+                        title="Step forward 1 hour">⏭</button>
+                    <button type="button" class="weather-step-btn weather-loop-btn active" id="weather-loop-btn"
+                        title="Repeat Mode: Continuous Loop (Click to Play Once)">🔁</button>
                 </div>
 
                 <!-- Time and Scrubber -->
@@ -763,16 +839,20 @@
                     <div class="weather-time-info">
                         <div class="weather-datetime-group">
                             <span class="weather-badge-now" id="weather-step-badge">NOW</span>
-                            <span class="weather-datetime" id="weather-datetime-label">Loading real-time forecast...</span>
+                            <span class="weather-datetime" id="weather-datetime-label">Loading real-time
+                                forecast...</span>
                             <span class="weather-offset" id="weather-offset-label">(+0h)</span>
                         </div>
                         <div class="weather-stats-group">
-                            <span class="weather-stat-item" id="weather-peak-stat"><span class="desktop-only-txt">Predicted </span>Peak: <b id="weather-peak-val">0.0 mm/h</b></span>
+                            <span class="weather-stat-item" id="weather-peak-stat"><span
+                                    class="desktop-only-txt">Predicted </span>Peak: <b id="weather-peak-val">0.0
+                                    mm/h</b></span>
                         </div>
                     </div>
-                    
+
                     <div class="weather-slider-wrap">
-                        <input type="range" id="weather-time-slider" min="0" max="72" value="0" step="1" class="weather-slider">
+                        <input type="range" id="weather-time-slider" min="0" max="72" value="0" step="1"
+                            class="weather-slider">
                         <div class="weather-day-markers">
                             <span class="weather-day-mark mark-d1" id="mark-day-1">NOW</span>
                             <span class="weather-day-mark mark-d2" id="mark-day-2">+24h</span>
@@ -790,7 +870,9 @@
             <div class="weather-legend-row">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <div class="weather-legend-label" id="weather-legend-label">Predicted Intensity (mm/h):</div>
-                    <span class="weather-disclaimer-pill" title="Numerical simulation by ECMWF 9 km model. Compare with ARG Rain Gauges for physical sensor observations.">🔮 Model Forecast<span class="desktop-only-txt"> · Not Gauge Data</span></span>
+                    <span class="weather-disclaimer-pill"
+                        title="Numerical simulation by ECMWF 9 km model. Compare with ARG Rain Gauges for physical sensor observations.">🔮
+                        Model Forecast<span class="desktop-only-txt"> · Not Gauge Data</span></span>
                 </div>
                 <div class="weather-color-bar-wrap">
                     <div class="weather-color-gradient" id="weather-color-bar"></div>
@@ -811,9 +893,9 @@
 
     <!-- Local MapLibre GL (bundled for instant offline/PWA readiness) -->
     <!-- PERF-MOB-5: defer allows parallel download, executes in order after DOM parse -->
-    <script src="maplibre-gl.js?v=92" defer></script>
-    <script src="pmtiles.js?v=92" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
-    <script src="app.js?v=92" defer></script>
+    <script src="maplibre-gl.js?v=93" defer></script>
+    <script src="pmtiles.js?v=93" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
+    <script src="app.js?v=93" defer></script>
 </body>
 
 </html>
