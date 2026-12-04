@@ -1001,6 +1001,53 @@
             color: #cbd5e1;
         }
 
+        .legend-sub-section {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+        }
+
+        .legend-sub-section:first-child {
+            padding-top: 0;
+        }
+
+        .legend-sub-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .legend-sub-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            padding: 2px 0;
+        }
+
+        .legend-sub-header .legend-section-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #a78bfa;
+        }
+
+        .legend-sub-chevron {
+            color: #8b5cf6;
+            font-size: 0.85rem;
+            transition: transform 0.2s ease;
+        }
+
+        .legend-sub-section:not(.open) .legend-sub-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .legend-sub-body {
+            margin-top: 5px;
+        }
+
+        .legend-sub-section:not(.open) .legend-sub-body {
+            display: none;
+        }
+
         .maplibregl-ctrl-group {
             background: rgba(15, 23, 42, 0.95);
             backdrop-filter: blur(10px);
