@@ -61,8 +61,10 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.layerMlKegalle = document.getElementById('layer-ml-kegalle');
     DOM.layerMlAlos    = document.getElementById('layer-ml-alos');
     DOM.layerInsp    = document.getElementById('layer-inspection');
-    DOM.layerTiz10k = document.getElementById('layer-tiz');
-    DOM.layerTiz50k = document.getElementById('layer-tiz-50k');
+    DOM.layerTiz10k      = document.getElementById('layer-tiz');
+    DOM.layerTiz50k      = document.getElementById('layer-tiz-50k');
+    DOM.layerTizMlKegalle = document.getElementById('layer-tiz-ml-kegalle');
+    DOM.layerTizMlAlos    = document.getElementById('layer-tiz-ml-alos');
     DOM.layerDrone  = document.getElementById('layer-drone-surveys');
     DOM.layerArg    = document.getElementById('layer-arg-locations');
     DOM.layerThiess = document.getElementById('layer-arg-thiessen');
@@ -74,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.legendMl        = document.getElementById('legend-section-ml');
     DOM.legMlSubtitle   = document.getElementById('leg-ml-subtitle');
     DOM.legendTiz       = document.getElementById('legend-section-tiz');
+    DOM.legTizSubtitle  = document.getElementById('leg-tiz-subtitle');
     DOM.legendContext   = document.getElementById('legend-section-context');
     DOM.legDrone        = document.getElementById('leg-item-drone');
     DOM.legArg          = document.getElementById('leg-item-arg');
@@ -518,72 +521,66 @@ map.on('load', () => {
         }
     };
 
-    // 2. TOTAL IMPACT ZONE (TIZ) — 1:10,000
+    function addTizRasterLayer(sourceId, layerId, fileName, bounds, maxzoom, checkboxId) {
+        if (!map.getSource(sourceId)) {
+            map.addSource(sourceId, {
+                type: 'raster',
+                url: `pmtiles://${DATA_BASE_URL}/${fileName}`,
+                tileSize: 512,
+                bounds: bounds,
+                minzoom: 5,
+                maxzoom: maxzoom,
+                attribution: 'NBRO (TIZ)'
+            });
+        }
+        if (!map.getLayer(layerId)) {
+            const opEl = document.getElementById('opacity-tiz');
+            const initOpacity = opEl ? (parseInt(opEl.value, 10) / 100) : 0.65;
+            const cbEl = document.getElementById(checkboxId);
+            map.addLayer({
+                'id': layerId,
+                'type': 'raster',
+                'source': sourceId,
+                'paint': {
+                    'raster-opacity': initOpacity,
+                    'raster-resampling': 'nearest',
+                    'raster-fade-duration': 0
+                },
+                'layout': { 'visibility': (cbEl && cbEl.checked) ? 'visible' : 'none' }
+            }, 'z-index-4-zones');
+        }
+    }
+
+    // 2. TOTAL IMPACT ZONE (TIZ) — 1:10,000 (Merged LiDAR & ALOS 5m Raster PMTiles)
     window.tizZonesLoaded = false;
     window.loadTizzones = function () {
         if (window.tizZonesLoaded) return;
         window.tizZonesLoaded = true;
-
-        map.addSource('tiz_zones', {
-            type: 'vector',
-            url: `pmtiles://${DATA_BASE_URL}/tiz_10k.pmtiles`,
-            minzoom: 12,
-            maxzoom: 14 // LAYER-FIX-3: PMTiles data ends at z14; overzoom from z14 at higher zooms
-        });
-
-        map.addLayer({
-            'id': 'tiz_zones_fill',
-            'type': 'fill',
-            'source': 'tiz_zones',
-            'source-layer': 'tiz_layer',
-            'minzoom': 12,
-            'paint': {
-                'fill-color': [
-                    'match',
-                    ['get', 'DN'],
-                    10, '#ef4444', // Red
-                    20, '#facc15', // Yellow
-                    '#000000'
-                ],
-                'fill-opacity': 0.6
-            },
-            'layout': { 'visibility': 'visible' }
-        }, 'z-index-4-zones');
-        // Click & cursor handlers are managed by the unified canvas click listener
-        attachLayerHover('tiz_zones_fill'); // IMP 5 FIX
+        addTizRasterLayer('tiz_zones', 'tiz_zones_fill', 'tiz_10k.pmtiles', [79.8109, 5.9172, 81.7130, 8.2006], 14, 'layer-tiz');
     };
 
-    // 2b. TOTAL IMPACT ZONE (TIZ) — 1:50,000
+    // 2b. TOTAL IMPACT ZONE (TIZ) — 1:50,000 (Merged LiDAR & ALOS 5m Raster PMTiles)
     window.tizZones50kLoaded = false;
     window.loadTizzones50k = function () {
         if (window.tizZones50kLoaded) return;
         window.tizZones50kLoaded = true;
+        addTizRasterLayer('tiz_zones_50k', 'tiz_50k_fill', 'tiz_50k.pmtiles', [79.8109, 5.9172, 81.7130, 8.2006], 14, 'layer-tiz-50k');
+    };
 
-        map.addSource('tiz_zones_50k', {
-            type: 'vector',
-            url: `pmtiles://${DATA_BASE_URL}/tiz_50k.pmtiles`,
-            maxzoom: 14 // LAYER-FIX-3: PMTiles data ends at z14; overzoom from z14 at higher zooms
-        });
+    // 2c. TOTAL IMPACT ZONE (TIZ) — ML Kegalle (LiDAR 5m Raster PMTiles)
+    window.tizMlKegalleLoaded = false;
+    window.loadTizMlKegalle = function () {
+        if (window.tizMlKegalleLoaded) return;
+        window.tizMlKegalleLoaded = true;
+        addTizRasterLayer('tiz_ml_kegalle', 'tiz_ml_kegalle_layer', 'tiz_ml_kegalle.pmtiles', [80.2245, 7.0209, 80.5368, 7.2721], 14, 'layer-tiz-ml-kegalle');
+    };
 
-        map.addLayer({
-            'id': 'tiz_50k_fill',
-            'type': 'fill',
-            'source': 'tiz_zones_50k',
-            'source-layer': 'tiz_layer',
-            'paint': {
-                'fill-color': [
-                    'match',
-                    ['get', 'DN'],
-                    10, '#ef4444', // Red
-                    20, '#facc15', // Yellow
-                    '#000000'
-                ],
-                'fill-opacity': 0.6
-            },
-            'layout': { 'visibility': 'visible' }
-        }, 'z-index-4-zones');
-        // Click & cursor handlers are managed by the unified canvas click listener
-        attachLayerHover('tiz_50k_fill'); // IMP 5 FIX
+    // 2d. TOTAL IMPACT ZONE (TIZ) — ML ALOS (12.5m Raster PMTiles)
+    window.tizMlAlosLoaded = false;
+    window.loadTizMlAlos = function () {
+        if (window.tizMlAlosLoaded) return;
+        window.tizMlAlosLoaded = true;
+        addTizRasterLayer('tiz_ml_alos', 'tiz_ml_alos_layer', 'tiz_ml_alos.pmtiles', [79.8109, 6.0693, 81.7130, 8.2006], 13, 'layer-tiz-ml-alos');
     };
 
     // ARG Rain Gauges & Thiessen Polygons
@@ -856,9 +853,7 @@ map.on('load', () => {
         // and are excluded to avoid unwanted raw "Feature Information" debug popups on map taps.
         const polygonLayers = [
             'satellite_polygons_fill',
-            'satellite_polygons_line',
-            'tiz_zones_fill',
-            'tiz_50k_fill'
+            'satellite_polygons_line'
         ].filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
 
         if (polygonLayers.length > 0) {
@@ -869,8 +864,6 @@ map.on('load', () => {
             const polyFeatures = map.queryRenderedFeatures(polyBbox, { layers: polygonLayers });
             if (polyFeatures && polyFeatures.length > 0) {
                 const selectedPoly = polyFeatures.find(f => f.layer && (f.layer.id === 'satellite_polygons_fill' || f.layer.id === 'satellite_polygons_line')) ||
-                                     polyFeatures.find(f => f.layer && f.layer.id === 'tiz_zones_fill') ||
-                                     polyFeatures.find(f => f.layer && f.layer.id === 'tiz_50k_fill') ||
                                      polyFeatures[0];
                 showPopupForFeature(selectedPoly, e.lngLat);
                 return;
@@ -896,13 +889,13 @@ map.on('load', () => {
         map.on('mouseleave', layerId, () => { if (map.getLayer(layerId)) map.getCanvas().style.cursor = ''; });
     }
 
-    ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line', 'tiz_zones_fill', 'tiz_50k_fill'].forEach(layerId => {
+    ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line'].forEach(layerId => {
         if (map.getLayer(layerId)) attachLayerHover(layerId);
     });
 
     // Check for newly added layers on style data changes
     map.on('styledata', () => {
-        ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line', 'tiz_zones_fill', 'tiz_50k_fill'].forEach(layerId => {
+        ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line'].forEach(layerId => {
             if (map.getLayer(layerId)) attachLayerHover(layerId);
         });
     });
@@ -916,6 +909,8 @@ map.on('load', () => {
         ['layer-inspection', () => !window.inspectionLoaded && window.loadInspection && window.loadInspection()],
         ['layer-tiz', () => !window.tizZonesLoaded && window.loadTizzones && window.loadTizzones()],
         ['layer-tiz-50k', () => !window.tizZones50kLoaded && window.loadTizzones50k && window.loadTizzones50k()],
+        ['layer-tiz-ml-kegalle', () => !window.tizMlKegalleLoaded && window.loadTizMlKegalle && window.loadTizMlKegalle()],
+        ['layer-tiz-ml-alos', () => !window.tizMlAlosLoaded && window.loadTizMlAlos && window.loadTizMlAlos()],
         ['layer-arg-locations', () => !window.argLayersLoaded && window.loadARGLayers && window.loadARGLayers()],
         ['layer-arg-thiessen', () => !window.argLayersLoaded && window.loadARGLayers && window.loadARGLayers()],
         ['layer-satellite-ls', () => !window.satelliteLsLoaded && window.loadSatelliteLs && window.loadSatelliteLs()],
@@ -942,6 +937,8 @@ map.on('load', () => {
             showToast('⚠️ Kegalle ML Map failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('alos_ml_susceptibility')) {
             showToast('⚠️ ALOS ML Map failed to load. Check R2 bucket.', 'error');
+        } else if (msg.includes('tiz_')) {
+            showToast('⚠️ TIZ layer failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('404')) {
             console.warn('Map source error (404):', msg);
         }
@@ -1480,15 +1477,15 @@ if (toggleFilterBtn) {
 }
 
 
+const TIZ_WARNING_MSG = '⚠️ <b>INTERNAL USE ONLY</b><br><br>The Total Impact Zone (TIZ) layer is a preliminary, model-derived product and has not been field verified. This dataset is restricted to internal institutional use only and is provided solely as a decision-support tool. It should not be used independently or considered as a final or authoritative assessment.';
+const TIZ_ML_KEGALLE_BOUNDS = [[80.2245, 7.0209], [80.5368, 7.2721]];
+const TIZ_ML_ALOS_BOUNDS    = [[79.8109, 6.0693], [81.7130, 8.2006]];
+
 const tizToggleBtn = document.getElementById('layer-tiz');
 if (tizToggleBtn) {
     tizToggleBtn.addEventListener('change', (e) => {
         if (e.target.checked) {
-            let msg = '⚠️ <b>INTERNAL USE ONLY</b><br><br>The Total Impact Zone (TIZ) layer is a preliminary, model-derived product and has not been field verified. This dataset is restricted to internal institutional use only and is provided solely as a decision-support tool. It should not be used independently or considered as a final or authoritative assessment.';
-            if (map.getZoom() < 12) {
-                msg += '<br><br>🔍 <i>Note: TIZ 1:10,000 appears when zoomed in closer (Zoom level 12+).</i>';
-            }
-            showToast(msg, 'warning');
+            showToast(TIZ_WARNING_MSG, 'warning');
             if (!window.tizZonesLoaded && typeof window.loadTizzones === 'function') window.loadTizzones();
         }
         if (map.getLayer('tiz_zones_fill')) {
@@ -1501,7 +1498,7 @@ const tiz50kToggleBtn = document.getElementById('layer-tiz-50k');
 if (tiz50kToggleBtn) {
     tiz50kToggleBtn.addEventListener('change', (e) => {
         if (e.target.checked) {
-            showToast('⚠️ <b>INTERNAL USE ONLY</b><br><br>The Total Impact Zone (TIZ) layer is a preliminary, model-derived product and has not been field verified. This dataset is restricted to internal institutional use only and is provided solely as a decision-support tool. It should not be used independently or considered as a final or authoritative assessment.', 'warning');
+            showToast(TIZ_WARNING_MSG, 'warning');
             if (!window.tizZones50kLoaded && typeof window.loadTizzones50k === 'function') window.loadTizzones50k();
         }
         if (map.getLayer('tiz_50k_fill')) {
@@ -1509,6 +1506,69 @@ if (tiz50kToggleBtn) {
         }
     });
 }
+
+safeAddEventListener('layer-tiz-ml-kegalle', 'change', (e) => {
+    if (e.target.checked) {
+        showToast(TIZ_WARNING_MSG, 'warning');
+        if (!window.tizMlKegalleLoaded && typeof window.loadTizMlKegalle === 'function') window.loadTizMlKegalle();
+        const b = map.getBounds();
+        const overlaps = b.getWest() <= 80.5368 && b.getEast() >= 80.2245 && b.getSouth() <= 7.2721 && b.getNorth() >= 7.0209;
+        if (!overlaps || map.getZoom() < 9.5) {
+            map.fitBounds(TIZ_ML_KEGALLE_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
+        }
+    }
+    if (map.getLayer('tiz_ml_kegalle_layer')) {
+        map.setLayoutProperty('tiz_ml_kegalle_layer', 'visibility', e.target.checked ? 'visible' : 'none');
+    }
+});
+
+safeAddEventListener('zoom-tiz-ml-kegalle', 'click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const cb = document.getElementById('layer-tiz-ml-kegalle');
+    if (cb && !cb.checked) {
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change'));
+    } else {
+        map.fitBounds(TIZ_ML_KEGALLE_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
+    }
+});
+
+safeAddEventListener('layer-tiz-ml-alos', 'change', (e) => {
+    if (e.target.checked) {
+        showToast(TIZ_WARNING_MSG, 'warning');
+        if (!window.tizMlAlosLoaded && typeof window.loadTizMlAlos === 'function') window.loadTizMlAlos();
+        const b = map.getBounds();
+        const overlaps = b.getWest() <= 81.7130 && b.getEast() >= 79.8109 && b.getSouth() <= 8.2006 && b.getNorth() >= 6.0693;
+        if (!overlaps || map.getZoom() < 7.5) {
+            map.fitBounds(TIZ_ML_ALOS_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
+        }
+    }
+    if (map.getLayer('tiz_ml_alos_layer')) {
+        map.setLayoutProperty('tiz_ml_alos_layer', 'visibility', e.target.checked ? 'visible' : 'none');
+    }
+});
+
+safeAddEventListener('zoom-tiz-ml-alos', 'click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const cb = document.getElementById('layer-tiz-ml-alos');
+    if (cb && !cb.checked) {
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change'));
+    } else {
+        map.fitBounds(TIZ_ML_ALOS_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
+    }
+});
+
+safeAddEventListener('opacity-tiz', 'input', (e) => {
+    const opacity = parseInt(e.target.value, 10) / 100;
+    ['tiz_zones_fill', 'tiz_50k_fill', 'tiz_ml_kegalle_layer', 'tiz_ml_alos_layer'].forEach(layerId => {
+        if (map.getLayer(layerId)) {
+            map.setPaintProperty(layerId, 'raster-opacity', opacity);
+        }
+    });
+});
 
 safeAddEventListener('layer-arg-locations', 'change', (e) => {
     if (e.target.checked && !window.argLayersLoaded) {
@@ -2750,6 +2810,8 @@ const SHARE_LAYER_MAP = {
     'thiessen': 'layer-arg-thiessen',
     'tiz': 'layer-tiz',
     'tiz50': 'layer-tiz-50k',
+    'tizmlkeg': 'layer-tiz-ml-kegalle',
+    'tizmlalos': 'layer-tiz-ml-alos',
     'satls': 'layer-satellite-ls',
     'contours': 'layer-contours',
     'rain': 'layer-ecmwf-rain'
@@ -3000,12 +3062,23 @@ function updateLegend() {
     }
 
     // 3. Total Impact Zone (TIZ) Group (Separate Collapsible Subheading)
-    const showTiz10k = (DOM.layerTiz10k || document.getElementById('layer-tiz'))?.checked || false;
-    const showTiz50k = (DOM.layerTiz50k || document.getElementById('layer-tiz-50k'))?.checked || false;
-    const showTiz = showTiz10k || showTiz50k;
+    const showTiz10k      = (DOM.layerTiz10k || document.getElementById('layer-tiz'))?.checked || false;
+    const showTiz50k      = (DOM.layerTiz50k || document.getElementById('layer-tiz-50k'))?.checked || false;
+    const showTizMlKegalle = (DOM.layerTizMlKegalle || document.getElementById('layer-tiz-ml-kegalle'))?.checked || false;
+    const showTizMlAlos    = (DOM.layerTizMlAlos || document.getElementById('layer-tiz-ml-alos'))?.checked || false;
+    const showTiz = showTiz10k || showTiz50k || showTizMlKegalle || showTizMlAlos;
 
     const tizSec = DOM.legendTiz || document.getElementById('legend-section-tiz');
     if (tizSec) tizSec.style.display = showTiz ? 'block' : 'none';
+    const tizSub = DOM.legTizSubtitle || document.getElementById('leg-tiz-subtitle');
+    if (tizSub) {
+        const activeTizNames = [];
+        if (showTiz10k) activeTizNames.push('1:10k (5m)');
+        if (showTiz50k) activeTizNames.push('1:50k (5m)');
+        if (showTizMlKegalle) activeTizNames.push('ML Kegalle (5m)');
+        if (showTizMlAlos) activeTizNames.push('ML ALOS (12.5m)');
+        tizSub.textContent = activeTizNames.join(' + ');
+    }
 
     // 4. Context Group
     const showDrone = (DOM.layerDrone || document.getElementById('layer-drone-surveys'))?.checked || false;
@@ -3115,13 +3188,6 @@ const ZOOM_HINT_RULES = [
         minZoom: 12,
         targetZoom: 12.5,
         msg: '1:10k Hazard Map visible at <strong>Zoom 12+</strong>'
-    },
-    {
-        id: 'layer-tiz',
-        name: '1:10k Impact Zones',
-        minZoom: 12,
-        targetZoom: 12.5,
-        msg: '1:10k Impact Zones visible at <strong>Zoom 12+</strong>'
     },
     {
         id: 'layer-contours',
@@ -4167,6 +4233,8 @@ function applyAdvancedFilters() {
         { toggleId: 'layer-arg-thiessen',  loaderFn: () => window.loadARGLayers && window.loadARGLayers(),       layerId: 'arg_thiessen_fill' },
         { toggleId: 'layer-tiz',           loaderFn: () => window.loadTizzones && window.loadTizzones(),         layerId: 'tiz_zones_fill' },
         { toggleId: 'layer-tiz-50k',       loaderFn: () => window.loadTizzones50k && window.loadTizzones50k(),  layerId: 'tiz_50k_fill' },
+        { toggleId: 'layer-tiz-ml-kegalle', loaderFn: () => window.loadTizMlKegalle && window.loadTizMlKegalle(), layerId: 'tiz_ml_kegalle_layer' },
+        { toggleId: 'layer-tiz-ml-alos',   loaderFn: () => window.loadTizMlAlos && window.loadTizMlAlos(),      layerId: 'tiz_ml_alos_layer' },
         { toggleId: 'layer-satellite-ls',  loaderFn: () => window.loadSatelliteLs && window.loadSatelliteLs(),  layerId: 'satellite_polygons_fill' },
         { toggleId: 'layer-contours',      loaderFn: () => window.loadContours && window.loadContours(),         layerId: 'contours_line' }
     ];
@@ -5587,7 +5655,7 @@ function applyAdvancedFilters() {
                 if (hits && hits.length > 0) return;
             }
 
-            const polygonLayers = ['satellite_polygons_fill', 'satellite_polygons_line', 'tiz_zones_fill', 'tiz_50k_fill']
+            const polygonLayers = ['satellite_polygons_fill', 'satellite_polygons_line']
                 .filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
             if (polygonLayers.length > 0) {
                 const polyBbox = [
