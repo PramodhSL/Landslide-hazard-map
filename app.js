@@ -2247,6 +2247,12 @@ const legend = document.querySelector('.legend');
 legendToggle.addEventListener('click', () => {
     legend.classList.toggle('collapsed');
 
+    // Mutual-exclusion on mobile so top-right legend never overlaps bottom controls sheet
+    if (!legend.classList.contains('collapsed') && window.innerWidth <= 768 && controlsPanel && !controlsPanel.classList.contains('collapsed')) {
+        controlsPanel.classList.add('collapsed');
+        localStorage.setItem('controlsCollapsed', 'true');
+    }
+
     // Save preference to localStorage
     if (legend.classList.contains('collapsed')) {
         localStorage.setItem('legendCollapsed', 'true');
@@ -2273,6 +2279,7 @@ window.addEventListener('load', () => {
     }
 
     setTimeout(updateLegend, 100);
+    updateLayerSectionBadges();
 });
 
 // Controls toggle functionality
@@ -2281,6 +2288,12 @@ if (!controlsPanel) controlsPanel = document.querySelector('.controls-panel');
 
 controlsToggle.addEventListener('click', () => {
     controlsPanel.classList.toggle('collapsed');
+
+    // Mutual-exclusion on mobile so open bottom controls sheet never overlaps expanded legend
+    if (!controlsPanel.classList.contains('collapsed') && window.innerWidth <= 768 && legend && !legend.classList.contains('collapsed')) {
+        legend.classList.add('collapsed');
+        localStorage.setItem('legendCollapsed', 'true');
+    }
 
     // Save preference to localStorage
     if (controlsPanel.classList.contains('collapsed')) {
@@ -2378,6 +2391,27 @@ document.querySelectorAll('.layer-header').forEach(header => {
         section.classList.toggle('active');
     });
 });
+
+// Active layer count badge per collapsible Map Controls section
+function updateLayerSectionBadges() {
+    document.querySelectorAll('.controls-panel .layer-section').forEach(section => {
+        const header = section.querySelector('.layer-header');
+        const content = section.querySelector('.layer-content');
+        if (!header || !content) return;
+        const checkedCount = content.querySelectorAll('input[type="checkbox"]:checked').length;
+        let badge = header.querySelector('.section-active-badge');
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'section-active-badge';
+            const icon = header.querySelector('.icon');
+            if (icon) header.insertBefore(badge, icon);
+            else header.appendChild(badge);
+        }
+        badge.textContent = checkedCount;
+        badge.classList.toggle('has-active', checkedCount > 0);
+    });
+}
+updateLayerSectionBadges();
 
 // Legend collapsible subheadings
 document.querySelectorAll('.legend-sub-header').forEach(header => {
@@ -3024,6 +3058,7 @@ function updateLegend() {
 document.addEventListener('change', (e) => {
     if (e.target && e.target.type === 'checkbox' && e.target.id && e.target.id.startsWith('layer-')) {
         updateLegend();
+        if (typeof updateLayerSectionBadges === 'function') updateLayerSectionBadges();
         // Reset manual dismiss for this layer when user explicitly toggles it
         if (_dismissedZoomHintId === e.target.id) {
             _dismissedZoomHintId = null;
