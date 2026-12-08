@@ -5,7 +5,7 @@
     <script>
         // Force aggressive cache purge for returning users (safe against mobile storage restriction loops)
         // ⚠️ DEPLOY-1: When bumping version, also update CACHE_NAME in sw.js and style.css?v= in index.html
-        const APP_VERSION = "v94";
+        const APP_VERSION = "v95";
         try {
             if (localStorage.getItem('lhmpVersion') !== APP_VERSION && !window.location.search.includes('update=')) {
                 localStorage.setItem('lhmpVersion', APP_VERSION);
@@ -47,10 +47,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://pub-ee4ee353c00e4a7dbe74d0b5339e82b0.r2.dev" crossorigin>
     <!-- PERF-MOB-5: Preload critical local scripts & styles so browser downloads them in parallel with HTML parsing -->
-    <link rel="preload" href="maplibre-gl.js?v=94" as="script" fetchpriority="high">
-    <link rel="preload" href="maplibre-gl.css?v=94" as="style">
-    <link rel="preload" href="pmtiles.js?v=94" as="script">
-    <link rel="preload" href="app.js?v=94" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.js?v=95" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.css?v=95" as="style">
+    <link rel="preload" href="pmtiles.js?v=95" as="script">
+    <link rel="preload" href="app.js?v=95" as="script" fetchpriority="high">
 
     <!-- Google Fonts Async Load (Non-render-blocking, zero SW mismatch) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
@@ -58,8 +58,8 @@
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     </noscript>
-    <link href="maplibre-gl.css?v=94" rel="stylesheet" />
-    <link href="style.css?v=94" rel="stylesheet" />
+    <link href="maplibre-gl.css?v=95" rel="stylesheet" />
+    <link href="style.css?v=95" rel="stylesheet" />
 </head>
 
 <body>
@@ -340,24 +340,6 @@
                         <input type="range" id="opacity-ml-kegalle" min="0" max="100" value="60">
                     </div>
 
-                    <div class="layer-toggle">
-                        <div
-                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
-                            <span class="layer-label">ML Susceptibility (ALOS)</span>
-                            <span id="zoom-ml-alos" title="Click to zoom to ALOS Clipped Coverage"
-                                style="font-size:0.65rem; background:rgba(6,182,212,0.2); color:#22d3ee; border:1px solid rgba(6,182,212,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">12.5m
-                                · Regional</span>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="layer-ml-alos">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <div class="opacity-control">
-                        <span class="opacity-label">Opacity</span>
-                        <input type="range" id="opacity-ml-alos" min="0" max="100" value="60">
-                    </div>
-
                     <div style="font-size: 0.65rem; color: #ef4444; font-style: italic; padding: 2px 8px;">
                         ⚠️ INTERNAL USE ONLY – FIELD VERIFICATION &amp; FINE-TUNING NEEDED
                     </div>
@@ -380,45 +362,6 @@
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-tiz">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="layer-toggle">
-                        <div
-                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
-                            <span class="layer-label">TIZ 1:50,000</span>
-                            <span
-                                style="font-size:0.65rem; background:rgba(100,116,139,0.2); color:#94a3b8; padding:1px 6px; border-radius:4px; font-weight:500;">5m · LHMP</span>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="layer-tiz-50k">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="layer-toggle">
-                        <div
-                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
-                            <span class="layer-label">TIZ — ML Kegalle</span>
-                            <span id="zoom-tiz-ml-kegalle" title="Click to zoom to Kegalle TIZ Coverage"
-                                style="font-size:0.65rem; background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">5m · Kegalle</span>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="layer-tiz-ml-kegalle">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="layer-toggle">
-                        <div
-                            style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
-                            <span class="layer-label">TIZ — ML ALOS</span>
-                            <span id="zoom-tiz-ml-alos" title="Click to zoom to ALOS TIZ Coverage"
-                                style="font-size:0.65rem; background:rgba(6,182,212,0.2); color:#22d3ee; border:1px solid rgba(6,182,212,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">12.5m · Regional</span>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" id="layer-tiz-ml-alos">
                             <span class="slider"></span>
                         </label>
                     </div>
@@ -918,9 +861,9 @@
 
     <!-- Local MapLibre GL (bundled for instant offline/PWA readiness) -->
     <!-- PERF-MOB-5: defer allows parallel download, executes in order after DOM parse -->
-    <script src="maplibre-gl.js?v=94" defer></script>
-    <script src="pmtiles.js?v=94" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
-    <script src="app.js?v=94" defer></script>
+    <script src="maplibre-gl.js?v=95" defer></script>
+    <script src="pmtiles.js?v=95" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
+    <script src="app.js?v=95" defer></script>
 </body>
 
 </html>

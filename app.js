@@ -59,12 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.layer10k     = document.getElementById('layer-10k');
     DOM.layer50k     = document.getElementById('layer-50k');
     DOM.layerMlKegalle = document.getElementById('layer-ml-kegalle');
-    DOM.layerMlAlos    = document.getElementById('layer-ml-alos');
     DOM.layerInsp    = document.getElementById('layer-inspection');
     DOM.layerTiz10k      = document.getElementById('layer-tiz');
-    DOM.layerTiz50k      = document.getElementById('layer-tiz-50k');
-    DOM.layerTizMlKegalle = document.getElementById('layer-tiz-ml-kegalle');
-    DOM.layerTizMlAlos    = document.getElementById('layer-tiz-ml-alos');
     DOM.layerDrone  = document.getElementById('layer-drone-surveys');
     DOM.layerArg    = document.getElementById('layer-arg-locations');
     DOM.layerThiess = document.getElementById('layer-arg-thiessen');
@@ -344,44 +340,6 @@ map.on('load', () => {
         }
     };
 
-    // ALOS Hybrid ML Susceptibility (12.5m Clipped outside Kegalle, 512px lossless WebP PMTiles) - lazy loaded
-    window.hazardMlAlosLoaded = false;
-    window.loadHazardMlAlos = function () {
-        if (window.hazardMlAlosLoaded) return;
-        window.hazardMlAlosLoaded = true;
-
-        if (!map.getSource('hazard_ml_alos')) {
-            map.addSource('hazard_ml_alos', {
-                type: 'raster',
-                url: `pmtiles://${DATA_BASE_URL}/alos_ml_susceptibility.pmtiles`,
-                tileSize: 512,
-                bounds: [79.8966, 6.5399, 81.2739, 8.2005],
-                minzoom: 5,
-                maxzoom: 13,
-                attribution: 'NBRO (ML Hybrid ALOS 12.5m)'
-            });
-
-            const opEl = document.getElementById('opacity-ml-alos');
-            const initOpacity = opEl ? (parseInt(opEl.value, 10) / 100) : 0.6;
-            const cbEl = document.getElementById('layer-ml-alos');
-            const beforeLayer = map.getLayer('hazard_ml_kegalle_layer') ? 'hazard_ml_kegalle_layer' : 'z-index-3b-hazards_ml';
-
-            map.addLayer({
-                'id': 'hazard_ml_alos_layer',
-                'type': 'raster',
-                'source': 'hazard_ml_alos',
-                'paint': {
-                    'raster-opacity': initOpacity,
-                    'raster-resampling': 'nearest',
-                    'raster-fade-duration': 0
-                },
-                'layout': {
-                    'visibility': (cbEl && cbEl.checked) ? 'visible' : 'none'
-                }
-            }, beforeLayer);
-        }
-    };
-
     // Auto-load 1:10k when zoomed in (zoom level 12+) — B6 FIX: fast inline flag check before getZoom()
     // UX-ZOOM-HINT: Smart layer zoom hint banner manager for all constrained layers
     map.on('zoom', () => {
@@ -557,30 +515,6 @@ map.on('load', () => {
         if (window.tizZonesLoaded) return;
         window.tizZonesLoaded = true;
         addTizRasterLayer('tiz_zones', 'tiz_zones_fill', 'tiz_10k.pmtiles', [79.8109, 5.9172, 81.7130, 8.2006], 14, 'layer-tiz');
-    };
-
-    // 2b. TOTAL IMPACT ZONE (TIZ) — 1:50,000 (Merged LiDAR & ALOS 5m Raster PMTiles)
-    window.tizZones50kLoaded = false;
-    window.loadTizzones50k = function () {
-        if (window.tizZones50kLoaded) return;
-        window.tizZones50kLoaded = true;
-        addTizRasterLayer('tiz_zones_50k', 'tiz_50k_fill', 'tiz_50k.pmtiles', [79.8109, 5.9172, 81.7130, 8.2006], 14, 'layer-tiz-50k');
-    };
-
-    // 2c. TOTAL IMPACT ZONE (TIZ) — ML Kegalle (LiDAR 5m Raster PMTiles)
-    window.tizMlKegalleLoaded = false;
-    window.loadTizMlKegalle = function () {
-        if (window.tizMlKegalleLoaded) return;
-        window.tizMlKegalleLoaded = true;
-        addTizRasterLayer('tiz_ml_kegalle', 'tiz_ml_kegalle_layer', 'tiz_ml_kegalle.pmtiles', [80.2245, 7.0209, 80.5368, 7.2721], 14, 'layer-tiz-ml-kegalle');
-    };
-
-    // 2d. TOTAL IMPACT ZONE (TIZ) — ML ALOS (12.5m Raster PMTiles)
-    window.tizMlAlosLoaded = false;
-    window.loadTizMlAlos = function () {
-        if (window.tizMlAlosLoaded) return;
-        window.tizMlAlosLoaded = true;
-        addTizRasterLayer('tiz_ml_alos', 'tiz_ml_alos_layer', 'tiz_ml_alos.pmtiles', [79.8109, 6.0693, 81.7130, 8.2006], 13, 'layer-tiz-ml-alos');
     };
 
     // ARG Rain Gauges & Thiessen Polygons
@@ -904,13 +838,9 @@ map.on('load', () => {
     const lazyBootLoaders = [
         ['layer-10k', () => !window.hazard10kLoaded && window.loadHazard10k && window.loadHazard10k()],
         ['layer-ml-kegalle', () => !window.hazardMlKegalleLoaded && window.loadHazardMlKegalle && window.loadHazardMlKegalle()],
-        ['layer-ml-alos', () => !window.hazardMlAlosLoaded && window.loadHazardMlAlos && window.loadHazardMlAlos()],
         ['layer-contours', () => !window.contoursLoaded && window.loadContours && window.loadContours()],
         ['layer-inspection', () => !window.inspectionLoaded && window.loadInspection && window.loadInspection()],
         ['layer-tiz', () => !window.tizZonesLoaded && window.loadTizzones && window.loadTizzones()],
-        ['layer-tiz-50k', () => !window.tizZones50kLoaded && window.loadTizzones50k && window.loadTizzones50k()],
-        ['layer-tiz-ml-kegalle', () => !window.tizMlKegalleLoaded && window.loadTizMlKegalle && window.loadTizMlKegalle()],
-        ['layer-tiz-ml-alos', () => !window.tizMlAlosLoaded && window.loadTizMlAlos && window.loadTizMlAlos()],
         ['layer-arg-locations', () => !window.argLayersLoaded && window.loadARGLayers && window.loadARGLayers()],
         ['layer-arg-thiessen', () => !window.argLayersLoaded && window.loadARGLayers && window.loadARGLayers()],
         ['layer-satellite-ls', () => !window.satelliteLsLoaded && window.loadSatelliteLs && window.loadSatelliteLs()],
@@ -935,8 +865,6 @@ map.on('load', () => {
             showToast('⚠️ Inspection Reports failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('kegalle_ml_susceptibility')) {
             showToast('⚠️ Kegalle ML Map failed to load. Check R2 bucket.', 'error');
-        } else if (msg.includes('alos_ml_susceptibility')) {
-            showToast('⚠️ ALOS ML Map failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('tiz_')) {
             showToast('⚠️ TIZ layer failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('404')) {
@@ -1078,7 +1006,7 @@ function showPopupForFeature(feature, coordinates) {
                 </div>
             </div>
         `;
-    } else if (layerId === 'tiz_zones_fill' || layerId === 'tiz_50k_fill') {
+    } else if (layerId === 'tiz_zones_fill') {
         const dn = parseInt(props.DN);
         const riskLevel = dn === 10 ? 'Red Zone' : (dn === 20 ? 'Yellow Zone' : 'Unknown');
         const badgeColor = dn === 10 ? '#ef4444' : '#facc15';
@@ -1319,7 +1247,6 @@ safeAddEventListener('opacity-50k', 'input', (e) => {
 });
 
 const KEGALLE_ML_BOUNDS = [[80.1458, 6.8288], [80.5487, 7.3967]];
-const ALOS_ML_BOUNDS = [[79.8966, 6.5399], [81.2739, 8.2005]];
 
 safeAddEventListener('layer-ml-kegalle', 'change', (e) => {
     if (e.target.checked) {
@@ -1358,46 +1285,6 @@ safeAddEventListener('opacity-ml-kegalle', 'input', (e) => {
     const opacity = parseInt(e.target.value, 10) / 100;
     if (map.getLayer('hazard_ml_kegalle_layer')) {
         map.setPaintProperty('hazard_ml_kegalle_layer', 'raster-opacity', opacity);
-    }
-});
-
-safeAddEventListener('layer-ml-alos', 'change', (e) => {
-    if (e.target.checked) {
-        showToast(
-            '⚠️ <b>INTERNAL USE ONLY</b><br><br>The ML Susceptibility Map (ALOS · Clipped) is a preliminary, machine-learning-derived product requiring field verification and further fine-tuning. This dataset is restricted to internal institutional use only as a decision-support tool and should not be used independently or considered as a final or authoritative assessment.',
-            'warning'
-        );
-        if (!window.hazardMlAlosLoaded && typeof window.loadHazardMlAlos === 'function') {
-            window.loadHazardMlAlos();
-        }
-        const b = map.getBounds();
-        const overlapsAlos = b.getWest() <= 81.2739 && b.getEast() >= 79.8966 && b.getSouth() <= 8.2005 && b.getNorth() >= 6.5399;
-        if (!overlapsAlos || map.getZoom() < 7.5) {
-            map.fitBounds(ALOS_ML_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 500 });
-        }
-    }
-    if (map.getLayer('hazard_ml_alos_layer')) {
-        map.setLayoutProperty('hazard_ml_alos_layer', 'visibility', e.target.checked ? 'visible' : 'none');
-    }
-    updateMaxZoom();
-});
-
-safeAddEventListener('zoom-ml-alos', 'click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const cb = document.getElementById('layer-ml-alos');
-    if (cb && !cb.checked) {
-        cb.checked = true;
-        cb.dispatchEvent(new Event('change'));
-    } else {
-        map.fitBounds(ALOS_ML_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 500 });
-    }
-});
-
-safeAddEventListener('opacity-ml-alos', 'input', (e) => {
-    const opacity = parseInt(e.target.value, 10) / 100;
-    if (map.getLayer('hazard_ml_alos_layer')) {
-        map.setPaintProperty('hazard_ml_alos_layer', 'raster-opacity', opacity);
     }
 });
 
@@ -1478,8 +1365,6 @@ if (toggleFilterBtn) {
 
 
 const TIZ_WARNING_MSG = '⚠️ <b>INTERNAL USE ONLY</b><br><br>The Total Impact Zone (TIZ) layer is a preliminary, model-derived product and has not been field verified. This dataset is restricted to internal institutional use only and is provided solely as a decision-support tool. It should not be used independently or considered as a final or authoritative assessment.';
-const TIZ_ML_KEGALLE_BOUNDS = [[80.2245, 7.0209], [80.5368, 7.2721]];
-const TIZ_ML_ALOS_BOUNDS    = [[79.8109, 6.0693], [81.7130, 8.2006]];
 
 const tizToggleBtn = document.getElementById('layer-tiz');
 if (tizToggleBtn) {
@@ -1494,76 +1379,9 @@ if (tizToggleBtn) {
     });
 }
 
-const tiz50kToggleBtn = document.getElementById('layer-tiz-50k');
-if (tiz50kToggleBtn) {
-    tiz50kToggleBtn.addEventListener('change', (e) => {
-        if (e.target.checked) {
-            showToast(TIZ_WARNING_MSG, 'warning');
-            if (!window.tizZones50kLoaded && typeof window.loadTizzones50k === 'function') window.loadTizzones50k();
-        }
-        if (map.getLayer('tiz_50k_fill')) {
-            map.setLayoutProperty('tiz_50k_fill', 'visibility', e.target.checked ? 'visible' : 'none');
-        }
-    });
-}
-
-safeAddEventListener('layer-tiz-ml-kegalle', 'change', (e) => {
-    if (e.target.checked) {
-        showToast(TIZ_WARNING_MSG, 'warning');
-        if (!window.tizMlKegalleLoaded && typeof window.loadTizMlKegalle === 'function') window.loadTizMlKegalle();
-        const b = map.getBounds();
-        const overlaps = b.getWest() <= 80.5368 && b.getEast() >= 80.2245 && b.getSouth() <= 7.2721 && b.getNorth() >= 7.0209;
-        if (!overlaps || map.getZoom() < 9.5) {
-            map.fitBounds(TIZ_ML_KEGALLE_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
-        }
-    }
-    if (map.getLayer('tiz_ml_kegalle_layer')) {
-        map.setLayoutProperty('tiz_ml_kegalle_layer', 'visibility', e.target.checked ? 'visible' : 'none');
-    }
-});
-
-safeAddEventListener('zoom-tiz-ml-kegalle', 'click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const cb = document.getElementById('layer-tiz-ml-kegalle');
-    if (cb && !cb.checked) {
-        cb.checked = true;
-        cb.dispatchEvent(new Event('change'));
-    } else {
-        map.fitBounds(TIZ_ML_KEGALLE_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
-    }
-});
-
-safeAddEventListener('layer-tiz-ml-alos', 'change', (e) => {
-    if (e.target.checked) {
-        showToast(TIZ_WARNING_MSG, 'warning');
-        if (!window.tizMlAlosLoaded && typeof window.loadTizMlAlos === 'function') window.loadTizMlAlos();
-        const b = map.getBounds();
-        const overlaps = b.getWest() <= 81.7130 && b.getEast() >= 79.8109 && b.getSouth() <= 8.2006 && b.getNorth() >= 6.0693;
-        if (!overlaps || map.getZoom() < 7.5) {
-            map.fitBounds(TIZ_ML_ALOS_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
-        }
-    }
-    if (map.getLayer('tiz_ml_alos_layer')) {
-        map.setLayoutProperty('tiz_ml_alos_layer', 'visibility', e.target.checked ? 'visible' : 'none');
-    }
-});
-
-safeAddEventListener('zoom-tiz-ml-alos', 'click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const cb = document.getElementById('layer-tiz-ml-alos');
-    if (cb && !cb.checked) {
-        cb.checked = true;
-        cb.dispatchEvent(new Event('change'));
-    } else {
-        map.fitBounds(TIZ_ML_ALOS_BOUNDS, { padding: window.innerWidth <= 768 ? 24 : 50, duration: 1100 });
-    }
-});
-
 safeAddEventListener('opacity-tiz', 'input', (e) => {
     const opacity = parseInt(e.target.value, 10) / 100;
-    ['tiz_zones_fill', 'tiz_50k_fill', 'tiz_ml_kegalle_layer', 'tiz_ml_alos_layer'].forEach(layerId => {
+    ['tiz_zones_fill'].forEach(layerId => {
         if (map.getLayer(layerId)) {
             map.setPaintProperty(layerId, 'raster-opacity', opacity);
         }
@@ -2803,15 +2621,11 @@ const SHARE_LAYER_MAP = {
     '10k': 'layer-10k',
     '50k': 'layer-50k',
     'mlkeg': 'layer-ml-kegalle',
-    'mlalos': 'layer-ml-alos',
     'insp': 'layer-inspection',
     'drone': 'layer-drone-surveys',
     'arg': 'layer-arg-locations',
     'thiessen': 'layer-arg-thiessen',
     'tiz': 'layer-tiz',
-    'tiz50': 'layer-tiz-50k',
-    'tizmlkeg': 'layer-tiz-ml-kegalle',
-    'tizmlalos': 'layer-tiz-ml-alos',
     'satls': 'layer-satellite-ls',
     'contours': 'layer-contours',
     'rain': 'layer-ecmwf-rain'
@@ -3045,39 +2859,24 @@ function updateLegend() {
 
     // 2. ML Susceptibility Group (Separate Collapsible Subheading)
     const showMlKegalle = (DOM.layerMlKegalle || document.getElementById('layer-ml-kegalle'))?.checked || false;
-    const showMlAlos = (DOM.layerMlAlos || document.getElementById('layer-ml-alos'))?.checked || false;
-    const showMl = showMlKegalle || showMlAlos;
+    const showMl = showMlKegalle;
 
     const mlSec = DOM.legendMl || document.getElementById('legend-section-ml');
     if (mlSec) mlSec.style.display = showMl ? 'block' : 'none';
     const mlSub = DOM.legMlSubtitle || document.getElementById('leg-ml-subtitle');
     if (mlSub) {
-        if (showMlKegalle && showMlAlos) {
-            mlSub.textContent = 'Kegalle (2m) + ALOS Clipped (12.5m)';
-        } else if (showMlKegalle) {
-            mlSub.textContent = 'Kegalle (2m)';
-        } else {
-            mlSub.textContent = 'ALOS Clipped (12.5m)';
-        }
+        mlSub.textContent = showMlKegalle ? 'Kegalle (2m)' : '';
     }
 
     // 3. Total Impact Zone (TIZ) Group (Separate Collapsible Subheading)
-    const showTiz10k      = (DOM.layerTiz10k || document.getElementById('layer-tiz'))?.checked || false;
-    const showTiz50k      = (DOM.layerTiz50k || document.getElementById('layer-tiz-50k'))?.checked || false;
-    const showTizMlKegalle = (DOM.layerTizMlKegalle || document.getElementById('layer-tiz-ml-kegalle'))?.checked || false;
-    const showTizMlAlos    = (DOM.layerTizMlAlos || document.getElementById('layer-tiz-ml-alos'))?.checked || false;
-    const showTiz = showTiz10k || showTiz50k || showTizMlKegalle || showTizMlAlos;
+    const showTiz10k = (DOM.layerTiz10k || document.getElementById('layer-tiz'))?.checked || false;
+    const showTiz = showTiz10k;
 
     const tizSec = DOM.legendTiz || document.getElementById('legend-section-tiz');
     if (tizSec) tizSec.style.display = showTiz ? 'block' : 'none';
     const tizSub = DOM.legTizSubtitle || document.getElementById('leg-tiz-subtitle');
     if (tizSub) {
-        const activeTizNames = [];
-        if (showTiz10k) activeTizNames.push('1:10k (5m)');
-        if (showTiz50k) activeTizNames.push('1:50k (5m)');
-        if (showTizMlKegalle) activeTizNames.push('ML Kegalle (5m)');
-        if (showTizMlAlos) activeTizNames.push('ML ALOS (12.5m)');
-        tizSub.textContent = activeTizNames.join(' + ');
+        tizSub.textContent = showTiz10k ? '1:10k (5m)' : '';
     }
 
     // 4. Context Group
@@ -4226,15 +4025,11 @@ function applyAdvancedFilters() {
 (function() {
     const lazyLayers = [
         { toggleId: 'layer-ml-kegalle',    loaderFn: () => window.loadHazardMlKegalle && window.loadHazardMlKegalle(), layerId: 'hazard_ml_kegalle_layer' },
-        { toggleId: 'layer-ml-alos',       loaderFn: () => window.loadHazardMlAlos && window.loadHazardMlAlos(),       layerId: 'hazard_ml_alos_layer' },
         { toggleId: 'layer-inspection',    loaderFn: () => window.loadInspection && window.loadInspection(),     layerId: 'inspection_points' },
         { toggleId: 'layer-drone-surveys', loaderFn: () => window.loadDroneSurveys && window.loadDroneSurveys(), layerId: 'drone_surveys_points' },
         { toggleId: 'layer-arg-locations', loaderFn: () => window.loadARGLayers && window.loadARGLayers(),       layerId: 'arg_locations_points' },
         { toggleId: 'layer-arg-thiessen',  loaderFn: () => window.loadARGLayers && window.loadARGLayers(),       layerId: 'arg_thiessen_fill' },
         { toggleId: 'layer-tiz',           loaderFn: () => window.loadTizzones && window.loadTizzones(),         layerId: 'tiz_zones_fill' },
-        { toggleId: 'layer-tiz-50k',       loaderFn: () => window.loadTizzones50k && window.loadTizzones50k(),  layerId: 'tiz_50k_fill' },
-        { toggleId: 'layer-tiz-ml-kegalle', loaderFn: () => window.loadTizMlKegalle && window.loadTizMlKegalle(), layerId: 'tiz_ml_kegalle_layer' },
-        { toggleId: 'layer-tiz-ml-alos',   loaderFn: () => window.loadTizMlAlos && window.loadTizMlAlos(),      layerId: 'tiz_ml_alos_layer' },
         { toggleId: 'layer-satellite-ls',  loaderFn: () => window.loadSatelliteLs && window.loadSatelliteLs(),  layerId: 'satellite_polygons_fill' },
         { toggleId: 'layer-contours',      loaderFn: () => window.loadContours && window.loadContours(),         layerId: 'contours_line' }
     ];
