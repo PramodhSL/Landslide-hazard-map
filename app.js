@@ -217,7 +217,7 @@ map.on('load', () => {
     map.addSource('hazard_50k', {
         type: 'vector',
         url: `pmtiles://${DATA_BASE_URL}/LHMP_50000.pmtiles`,
-        attribution: 'NBRO',
+        attribution: 'NBRI',
         minzoom: 7,
         maxzoom: 15 // LAYER-FIX-1: PMTiles only has tiles up to z15; setting maxzoom=15 makes MapLibre
                     // overzoom from z15 tiles at higher zooms instead of requesting missing tiles (→ blank)
@@ -280,7 +280,7 @@ map.on('load', () => {
             map.addSource('hazard_10k', {
                 type: 'vector',
                 url: `pmtiles://${DATA_BASE_URL}/LHZM_10000.pmtiles`,
-                attribution: 'NBRO',
+                attribution: 'NBRI',
                 minzoom: 12,
                 maxzoom: 15 // LAYER-FIX-1: Same as 50k — overzoom from z15 at higher zoom levels
             });
@@ -317,7 +317,7 @@ map.on('load', () => {
                 bounds: [80.1458, 6.8288, 80.5487, 7.3967],
                 minzoom: 5,
                 maxzoom: 15,
-                attribution: 'NBRO (ML Hybrid 2m)'
+                attribution: 'NBRI (ML Hybrid 2m)'
             });
 
             const opEl = document.getElementById('opacity-ml-kegalle');
@@ -488,7 +488,7 @@ map.on('load', () => {
                 bounds: bounds,
                 minzoom: 5,
                 maxzoom: maxzoom,
-                attribution: 'NBRO (TIZ)'
+                attribution: 'NBRI (TIZ)'
             });
         }
         if (!map.getLayer(layerId)) {
@@ -589,7 +589,7 @@ map.on('load', () => {
         map.addSource('contours', {
             type: 'vector',
             url: `pmtiles://${DATA_BASE_URL}/Contour_20M.pmtiles`,
-            attribution: 'NBRO',
+            attribution: 'NBRI',
             minzoom: 11,
             maxzoom: 12 // LAYER-FIX-4: PMTiles data ends at z12; overzoom beyond z12 to prevent vanishing at z13+
         });
@@ -615,7 +615,7 @@ map.on('load', () => {
         map.addSource('satellite_landslides', {
             type: 'vector',
             url: `pmtiles://${DATA_BASE_URL}/satellite_landslides.pmtiles`,
-            attribution: 'Human Settlement & Planning Division',
+            attribution: 'LRRMD (Landslide Research and Risk Management Division)',
             minzoom: 7,
             maxzoom: 18
         });
@@ -1155,7 +1155,7 @@ function showPopupForFeature(feature, coordinates) {
                     ${district ? `<div><span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">District:</span> <b style="color:#fff;">${escapeHtml(district)}</b></div>` : ''}
                     ${dsd ? `<div><span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">DSD:</span> <b style="color:#fff;">${escapeHtml(dsd)}</b></div>` : ''}
                     ${extraRows}
-                    <div style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); color:#64748b; font-size:0.68rem;">Automatic Rain Gauge Station (NBRO)</div>
+                    <div style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); color:#64748b; font-size:0.68rem;">Automatic Rain Gauge Station (NBRI)</div>
                 </div>
             </div>
         `;

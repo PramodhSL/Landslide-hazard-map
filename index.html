@@ -5,7 +5,7 @@
     <script>
         // Force aggressive cache purge for returning users (safe against mobile storage restriction loops)
         // ⚠️ DEPLOY-1: When bumping version, also update CACHE_NAME in sw.js and style.css?v= in index.html
-        const APP_VERSION = "v95";
+        const APP_VERSION = "v96";
         try {
             if (localStorage.getItem('lhmpVersion') !== APP_VERSION && !window.location.search.includes('update=')) {
                 localStorage.setItem('lhmpVersion', APP_VERSION);
@@ -47,10 +47,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://pub-ee4ee353c00e4a7dbe74d0b5339e82b0.r2.dev" crossorigin>
     <!-- PERF-MOB-5: Preload critical local scripts & styles so browser downloads them in parallel with HTML parsing -->
-    <link rel="preload" href="maplibre-gl.js?v=95" as="script" fetchpriority="high">
-    <link rel="preload" href="maplibre-gl.css?v=95" as="style">
-    <link rel="preload" href="pmtiles.js?v=95" as="script">
-    <link rel="preload" href="app.js?v=95" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.js?v=96" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.css?v=96" as="style">
+    <link rel="preload" href="pmtiles.js?v=96" as="script">
+    <link rel="preload" href="app.js?v=96" as="script" fetchpriority="high">
 
     <!-- Google Fonts Async Load (Non-render-blocking, zero SW mismatch) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
@@ -58,8 +58,8 @@
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     </noscript>
-    <link href="maplibre-gl.css?v=95" rel="stylesheet" />
-    <link href="style.css?v=95" rel="stylesheet" />
+    <link href="maplibre-gl.css?v=96" rel="stylesheet" />
+    <link href="style.css?v=96" rel="stylesheet" />
 </head>
 
 <body>
@@ -771,7 +771,7 @@
                         title="Predicted 3-hour cumulative rainfall ending at selected time">3h<span
                             class="desktop-only-txt"> Predicted</span></button>
                     <button type="button" class="weather-mode-btn" id="btn-weather-mode-acc24"
-                        title="Predicted 24-hour cumulative rainfall ending at selected time (NBRO Early Warning Thresholds)">24h<span
+                        title="Predicted 24-hour cumulative rainfall ending at selected time (NBRI Early Warning Thresholds)">24h<span
                             class="desktop-only-txt"> Predicted</span></button>
                 </div>
 
@@ -861,9 +861,9 @@
 
     <!-- Local MapLibre GL (bundled for instant offline/PWA readiness) -->
     <!-- PERF-MOB-5: defer allows parallel download, executes in order after DOM parse -->
-    <script src="maplibre-gl.js?v=95" defer></script>
-    <script src="pmtiles.js?v=95" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
-    <script src="app.js?v=95" defer></script>
+    <script src="maplibre-gl.js?v=96" defer></script>
+    <script src="pmtiles.js?v=96" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
+    <script src="app.js?v=96" defer></script>
 </body>
 
 </html>
