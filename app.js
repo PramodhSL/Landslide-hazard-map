@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.layerMlKegalle = document.getElementById('layer-ml-kegalle');
     DOM.layerInsp    = document.getElementById('layer-inspection');
     DOM.layerTiz10k      = document.getElementById('layer-tiz');
+    DOM.layerGikReports  = document.getElementById('layer-gik-reports');
     DOM.layerDrone  = document.getElementById('layer-drone-surveys');
     DOM.layerArg    = document.getElementById('layer-arg-locations');
     DOM.layerThiess = document.getElementById('layer-arg-thiessen');
@@ -73,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     DOM.legMlSubtitle   = document.getElementById('leg-ml-subtitle');
     DOM.legendTiz       = document.getElementById('legend-section-tiz');
     DOM.legTizSubtitle  = document.getElementById('leg-tiz-subtitle');
+    DOM.legendGik       = document.getElementById('legend-section-gik');
     DOM.legendContext   = document.getElementById('legend-section-context');
     DOM.legDrone        = document.getElementById('leg-item-drone');
     DOM.legArg          = document.getElementById('leg-item-arg');
@@ -717,6 +719,42 @@ map.on('load', () => {
         attachLayerHover('drone_surveys_points');
     };
 
+    // 📋 Resettlement & Clearance Reports (GIK — IRS, LRAB & LRAD combined, privacy-cleaned)
+    window.gikReportsLoaded = false;
+    window.loadGikReports = function () {
+        if (window.gikReportsLoaded) return;
+        window.gikReportsLoaded = true;
+
+        const gikDataUrl = isLocal ? 'gik_reports.geojson' : `${DATA_BASE_URL}/gik_reports.geojson`;
+        const cbEl = DOM.layerGikReports || document.getElementById('layer-gik-reports');
+        map.addSource('gik_reports_source', {
+            type: 'geojson',
+            data: gikDataUrl,
+            attribution: 'LRRMD (Landslide Research and Risk Management Division), NBRI'
+        });
+
+        map.addLayer({
+            'id': 'gik_reports_points',
+            'type': 'circle',
+            'source': 'gik_reports_source',
+            'paint': {
+                'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 4, 11, 6, 15, 8.5],
+                'circle-color': [
+                    'match',
+                    ['get', 'status_code'],
+                    'approved', '#22c55e',
+                    'rejected', '#ef4444',
+                    '#94a3b8'
+                ],
+                'circle-stroke-width': 1.5,
+                'circle-stroke-color': '#ffffff'
+            },
+            'layout': { 'visibility': (cbEl && cbEl.checked) ? 'visible' : 'none' }
+        }, 'z-index-6-top');
+
+        attachLayerHover('gik_reports_points');
+    };
+
 
     // PERF-MOB-1: Defer dashboard/search fetch until AFTER the map renders its first frame.
     // This prevents summary.json + search_index.json (~1MB) from racing with initial PMTiles tile requests.
@@ -739,6 +777,7 @@ map.on('load', () => {
         // 1. POINT LAYERS (Top Priority) — inspection points, drone survey points, satellite incident points, rain gauges
         const pointLayers = [
             'inspection_points',
+            'gik_reports_points',
             'drone_surveys_points',
             'satellite_points',
             'arg_locations_points'
@@ -823,13 +862,13 @@ map.on('load', () => {
         map.on('mouseleave', layerId, () => { if (map.getLayer(layerId)) map.getCanvas().style.cursor = ''; });
     }
 
-    ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line'].forEach(layerId => {
+    ['inspection_points', 'gik_reports_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line'].forEach(layerId => {
         if (map.getLayer(layerId)) attachLayerHover(layerId);
     });
 
     // Check for newly added layers on style data changes
     map.on('styledata', () => {
-        ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line'].forEach(layerId => {
+        ['inspection_points', 'gik_reports_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points', 'satellite_polygons_fill', 'satellite_polygons_line'].forEach(layerId => {
             if (map.getLayer(layerId)) attachLayerHover(layerId);
         });
     });
@@ -841,6 +880,7 @@ map.on('load', () => {
         ['layer-contours', () => !window.contoursLoaded && window.loadContours && window.loadContours()],
         ['layer-inspection', () => !window.inspectionLoaded && window.loadInspection && window.loadInspection()],
         ['layer-tiz', () => !window.tizZonesLoaded && window.loadTizzones && window.loadTizzones()],
+        ['layer-gik-reports', () => !window.gikReportsLoaded && window.loadGikReports && window.loadGikReports()],
         ['layer-arg-locations', () => !window.argLayersLoaded && window.loadARGLayers && window.loadARGLayers()],
         ['layer-arg-thiessen', () => !window.argLayersLoaded && window.loadARGLayers && window.loadARGLayers()],
         ['layer-satellite-ls', () => !window.satelliteLsLoaded && window.loadSatelliteLs && window.loadSatelliteLs()],
@@ -867,6 +907,8 @@ map.on('load', () => {
             showToast('⚠️ Kegalle ML Map failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('tiz_')) {
             showToast('⚠️ TIZ layer failed to load. Check R2 bucket.', 'error');
+        } else if (msg.includes('gik_reports')) {
+            showToast('⚠️ GIK Resettlement & Clearance reports failed to load. Check R2 bucket.', 'error');
         } else if (msg.includes('404')) {
             console.warn('Map source error (404):', msg);
         }
@@ -1159,6 +1201,46 @@ function showPopupForFeature(feature, coordinates) {
                 </div>
             </div>
         `;
+    } else if (layerId === 'gik_reports_points') {
+        const reportNo = props.report_no || 'N/A';
+        const reportType = props.report_type || 'Report';
+        const reportTypeDesc = props.report_type_desc || reportType;
+        const rec = props.recommendation || 'Pending';
+        const recOrig = props.recommendation_orig || '';
+        const statusCode = props.status_code || 'pending';
+        const dsd = props.dsd || '';
+        const gnd = props.gnd || '';
+        const assignDate = props.assign_date || '';
+        const priority = props.priority || '';
+
+        const statusColor = statusCode === 'approved' ? '#22c55e' : (statusCode === 'rejected' ? '#ef4444' : '#94a3b8');
+        const statusBg = statusCode === 'approved' ? 'rgba(34,197,94,0.15)' : (statusCode === 'rejected' ? 'rgba(239,68,68,0.15)' : 'rgba(148,163,184,0.15)');
+        const typeColor = reportType === 'IRS' ? '#38bdf8' : (reportType === 'LRAB' ? '#a78bfa' : '#f59e0b');
+        const typeBg = reportType === 'IRS' ? 'rgba(56,189,248,0.15)' : (reportType === 'LRAB' ? 'rgba(167,139,250,0.15)' : 'rgba(245,158,11,0.15)');
+        const recLabel = (recOrig && recOrig.toLowerCase() !== rec.toLowerCase()) ? `${rec} (${recOrig})` : rec;
+
+        content = `
+            <div style="padding: 12px 14px; font-family: system-ui, -apple-system, sans-serif; min-width: 250px; max-width: 320px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; padding-right: 22px;">
+                    <span style="font-weight: 700; color: #fff; font-size: 0.82rem; word-break: break-all; flex: 1; min-width: 0;">📋 ${escapeHtml(reportNo)}</span>
+                    <span style="padding: 2px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 700; border: 1px solid ${typeColor}; color: ${typeColor}; background: ${typeBg}; white-space: nowrap; flex-shrink: 0;">${escapeHtml(reportType)}</span>
+                </div>
+                <div style="font-size: 0.75rem; color: #cbd5e1; line-height: 1.55; display: flex; flex-direction: column; gap: 4px;">
+                    <div>
+                        <span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">Report Type:</span> <b style="color:#fff;">${escapeHtml(reportTypeDesc)}</b>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">Decision:</span>
+                        <span style="padding: 2px 8px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; border: 1px solid ${statusColor}; color: ${statusColor}; background: ${statusBg};">${escapeHtml(recLabel)}</span>
+                    </div>
+                    ${dsd ? `<div><span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">DSD:</span> <b style="color:#fff;">${escapeHtml(dsd)}</b></div>` : ''}
+                    ${gnd ? `<div><span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">GND:</span> <b style="color:#fff;">${escapeHtml(gnd)}</b></div>` : ''}
+                    ${assignDate ? `<div><span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">Assign Date:</span> <b style="color:#fff;">${escapeHtml(assignDate)}</b></div>` : ''}
+                    ${priority ? `<div><span style="color:#94a3b8; font-size:0.7rem; font-weight:600;">Priority:</span> <b style="color:#fff;">${escapeHtml(priority)}</b></div>` : ''}
+                    <div style="margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); color:#64748b; font-size:0.68rem;">LRRMD — Landslide Research &amp; Risk Management Division (NBRI)</div>
+                </div>
+            </div>
+        `;
     } else {
         // Clean fallback for any other layer, filtering out raw database IDs
         const cleanProps = Object.entries(props).filter(([k, v]) => {
@@ -1433,6 +1515,36 @@ safeAddEventListener('layer-drone-surveys', 'change', (e) => {
 
 safeAddEventListener('legend-toggle-drone', 'change', (e) => {
     setDroneSurveysVisibility(e.target.checked);
+});
+
+const GIK_REPORTS_BOUNDS = [[80.47493, 7.08067], [80.57659, 7.16087]];
+
+safeAddEventListener('layer-gik-reports', 'change', (e) => {
+    const visible = e.target.checked;
+    if (visible) {
+        if (!window.gikReportsLoaded && typeof window.loadGikReports === 'function') window.loadGikReports();
+        const b = map.getBounds();
+        const overlapsGik = b.getWest() <= 80.57659 && b.getEast() >= 80.47493 && b.getSouth() <= 7.16087 && b.getNorth() >= 7.08067;
+        if (!overlapsGik || map.getZoom() < 10.5) {
+            map.fitBounds(GIK_REPORTS_BOUNDS, { padding: window.innerWidth <= 768 ? 28 : 60, duration: 700 });
+        }
+    }
+    if (map.getLayer('gik_reports_points')) {
+        map.setLayoutProperty('gik_reports_points', 'visibility', visible ? 'visible' : 'none');
+    }
+    if (typeof updateLegend === 'function') updateLegend();
+});
+
+safeAddEventListener('zoom-gik-reports', 'click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const cb = document.getElementById('layer-gik-reports');
+    if (cb && !cb.checked) {
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change'));
+    } else {
+        map.fitBounds(GIK_REPORTS_BOUNDS, { padding: window.innerWidth <= 768 ? 28 : 60, duration: 700 });
+    }
 });
 
 
@@ -2626,6 +2738,7 @@ const SHARE_LAYER_MAP = {
     'arg': 'layer-arg-locations',
     'thiessen': 'layer-arg-thiessen',
     'tiz': 'layer-tiz',
+    'gik': 'layer-gik-reports',
     'satls': 'layer-satellite-ls',
     'contours': 'layer-contours',
     'rain': 'layer-ecmwf-rain'
@@ -2879,6 +2992,11 @@ function updateLegend() {
         tizSub.textContent = showTiz10k ? '1:10k (5m)' : '';
     }
 
+    // 3b. Resettlement & Clearance (GIK) Group
+    const showGik = (DOM.layerGikReports || document.getElementById('layer-gik-reports'))?.checked || false;
+    const gikSec = DOM.legendGik || document.getElementById('legend-section-gik');
+    if (gikSec) gikSec.style.display = showGik ? 'block' : 'none';
+
     // 4. Context Group
     const showDrone = (DOM.layerDrone || document.getElementById('layer-drone-surveys'))?.checked || false;
     const showArg = (DOM.layerArg || document.getElementById('layer-arg-locations'))?.checked || false;
@@ -2903,10 +3021,10 @@ function updateLegend() {
     if (inspSec) inspSec.style.display = showInsp ? 'block' : 'none';
 
     // Keep clean single dividers (hide bottom border on the last visible sub-section)
-    const visibleSections = [hazSec, mlSec, tizSec, ctxSec, inspSec].filter(
+    const visibleSections = [hazSec, mlSec, tizSec, gikSec, ctxSec, inspSec].filter(
         el => el && el.style.display !== 'none'
     );
-    [hazSec, mlSec, tizSec, ctxSec, inspSec].forEach(el => {
+    [hazSec, mlSec, tizSec, gikSec, ctxSec, inspSec].forEach(el => {
         if (el) el.style.borderBottom = '';
     });
     if (visibleSections.length > 0) {
@@ -3194,7 +3312,7 @@ async function loadSearchIndex(forceNetwork = false) {
             } catch(e) { /* IndexedDB unavailable, fall through to fetch */ }
         }
         if (!loaded) {
-            const url = `${DATA_BASE_URL}/search_index.json?v=${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v88'}`;
+            const url = `${DATA_BASE_URL}/search_index.json?v=${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v97'}`;
             const res = await fetch(url);
             if (res.ok) {
                 localSearchIndex = await res.json();
@@ -3337,7 +3455,7 @@ async function loadDashboardAndSearchData() {
     try {
         // PERF-MOB-3: Use default browser cache (IDB version-stamp already handles staleness detection).
         // cache:'no-cache' was forcing a full network revalidation on every single page load.
-        const versionParam = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v88';
+        const versionParam = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v97';
         const res = await fetch(`${DATA_BASE_URL}/summary.json?v=${versionParam}`, { cache: 'default' });
         if (res.ok) {
             const freshStats = await res.json();
@@ -4030,6 +4148,7 @@ function applyAdvancedFilters() {
         { toggleId: 'layer-arg-locations', loaderFn: () => window.loadARGLayers && window.loadARGLayers(),       layerId: 'arg_locations_points' },
         { toggleId: 'layer-arg-thiessen',  loaderFn: () => window.loadARGLayers && window.loadARGLayers(),       layerId: 'arg_thiessen_fill' },
         { toggleId: 'layer-tiz',           loaderFn: () => window.loadTizzones && window.loadTizzones(),         layerId: 'tiz_zones_fill' },
+        { toggleId: 'layer-gik-reports',   loaderFn: () => window.loadGikReports && window.loadGikReports(),     layerId: 'gik_reports_points' },
         { toggleId: 'layer-satellite-ls',  loaderFn: () => window.loadSatelliteLs && window.loadSatelliteLs(),  layerId: 'satellite_polygons_fill' },
         { toggleId: 'layer-contours',      loaderFn: () => window.loadContours && window.loadContours(),         layerId: 'contours_line' }
     ];
@@ -5438,7 +5557,7 @@ function applyAdvancedFilters() {
         // Don't intercept clicks on existing inspection/station points or active polygon overlays
         try {
             const isMobile = window.innerWidth <= 768;
-            const pointLayers = ['inspection_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points']
+            const pointLayers = ['inspection_points', 'gik_reports_points', 'drone_surveys_points', 'satellite_points', 'arg_locations_points']
                 .filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
             if (pointLayers.length > 0) {
                 const radius = isMobile ? 32 : 16;
