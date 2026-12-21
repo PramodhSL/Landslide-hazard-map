@@ -725,7 +725,7 @@ map.on('load', () => {
         if (window.gikReportsLoaded) return;
         window.gikReportsLoaded = true;
 
-        const gikDataUrl = isLocal ? 'gik_reports.geojson' : `${DATA_BASE_URL}/gik_reports.geojson`;
+        const gikDataUrl = isLocal ? 'gik_reports.geojson' : `${DATA_BASE_URL}/gik_reports.geojson?v=${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v99'}`;
         const cbEl = DOM.layerGikReports || document.getElementById('layer-gik-reports');
         map.addSource('gik_reports_source', {
             type: 'geojson',
@@ -738,7 +738,7 @@ map.on('load', () => {
             'type': 'circle',
             'source': 'gik_reports_source',
             'paint': {
-                'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 4, 11, 6, 15, 8.5],
+                'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 2.5, 11, 3.5, 14, 4.5, 16, 5.5],
                 'circle-color': [
                     'match',
                     ['get', 'status_code'],
@@ -746,7 +746,7 @@ map.on('load', () => {
                     'rejected', '#ef4444',
                     '#94a3b8'
                 ],
-                'circle-stroke-width': 1.5,
+                'circle-stroke-width': 1,
                 'circle-stroke-color': '#ffffff'
             },
             'layout': { 'visibility': (cbEl && cbEl.checked) ? 'visible' : 'none' }
@@ -3312,8 +3312,9 @@ async function loadSearchIndex(forceNetwork = false) {
             } catch(e) { /* IndexedDB unavailable, fall through to fetch */ }
         }
         if (!loaded) {
-            const url = `${DATA_BASE_URL}/search_index.json?v=${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v97'}`;
-            const res = await fetch(url);
+            const cacheKey = targetStamp || (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v99');
+            const url = `${DATA_BASE_URL}/search_index.json?v=${cacheKey}`;
+            const res = await fetch(url, { cache: 'no-cache' });
             if (res.ok) {
                 localSearchIndex = await res.json();
                 // Cache in IndexedDB with cloud metadata for next session
@@ -3453,10 +3454,8 @@ async function loadDashboardAndSearchData() {
     }
 
     try {
-        // PERF-MOB-3: Use default browser cache (IDB version-stamp already handles staleness detection).
-        // cache:'no-cache' was forcing a full network revalidation on every single page load.
-        const versionParam = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v97';
-        const res = await fetch(`${DATA_BASE_URL}/summary.json?v=${versionParam}`, { cache: 'default' });
+        // Always bypass browser/edge cache for tiny summary.json so R2 data-only updates show immediately.
+        const res = await fetch(`${DATA_BASE_URL}/summary.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
             const freshStats = await res.json();
             summaryStats = freshStats;
