@@ -725,7 +725,7 @@ map.on('load', () => {
         if (window.gikReportsLoaded) return;
         window.gikReportsLoaded = true;
 
-        const gikDataUrl = isLocal ? 'gik_reports.geojson' : `${DATA_BASE_URL}/gik_reports.geojson?v=${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v99'}`;
+        const gikDataUrl = isLocal ? 'gik_reports.geojson' : `${DATA_BASE_URL}/gik_reports.geojson?v=${typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v100'}`;
         const cbEl = DOM.layerGikReports || document.getElementById('layer-gik-reports');
         map.addSource('gik_reports_source', {
             type: 'geojson',
@@ -1517,15 +1517,15 @@ safeAddEventListener('legend-toggle-drone', 'change', (e) => {
     setDroneSurveysVisibility(e.target.checked);
 });
 
-const GIK_REPORTS_BOUNDS = [[80.47493, 7.08067], [80.57659, 7.16087]];
+const GIK_REPORTS_BOUNDS = [[80.43044, 7.04726], [80.98244, 7.47333]];
 
 safeAddEventListener('layer-gik-reports', 'change', (e) => {
     const visible = e.target.checked;
     if (visible) {
         if (!window.gikReportsLoaded && typeof window.loadGikReports === 'function') window.loadGikReports();
         const b = map.getBounds();
-        const overlapsGik = b.getWest() <= 80.57659 && b.getEast() >= 80.47493 && b.getSouth() <= 7.16087 && b.getNorth() >= 7.08067;
-        if (!overlapsGik || map.getZoom() < 10.5) {
+        const overlapsGik = b.getWest() <= 80.98244 && b.getEast() >= 80.43044 && b.getSouth() <= 7.47333 && b.getNorth() >= 7.04726;
+        if (!overlapsGik || map.getZoom() < 9.5) {
             map.fitBounds(GIK_REPORTS_BOUNDS, { padding: window.innerWidth <= 768 ? 28 : 60, duration: 700 });
         }
     }
@@ -3312,7 +3312,7 @@ async function loadSearchIndex(forceNetwork = false) {
             } catch(e) { /* IndexedDB unavailable, fall through to fetch */ }
         }
         if (!loaded) {
-            const cacheKey = targetStamp || (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v99');
+            const cacheKey = targetStamp || (typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'v100');
             const url = `${DATA_BASE_URL}/search_index.json?v=${cacheKey}`;
             const res = await fetch(url, { cache: 'no-cache' });
             if (res.ok) {

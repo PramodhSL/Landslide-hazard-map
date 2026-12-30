@@ -5,7 +5,7 @@
     <script>
         // Force aggressive cache purge for returning users (safe against mobile storage restriction loops)
         // ⚠️ DEPLOY-1: When bumping version, also update CACHE_NAME in sw.js and style.css?v= in index.html
-        const APP_VERSION = "v99";
+        const APP_VERSION = "v100";
         try {
             if (localStorage.getItem('lhmpVersion') !== APP_VERSION && !window.location.search.includes('update=')) {
                 localStorage.setItem('lhmpVersion', APP_VERSION);
@@ -47,10 +47,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://pub-ee4ee353c00e4a7dbe74d0b5339e82b0.r2.dev" crossorigin>
     <!-- PERF-MOB-5: Preload critical local scripts & styles so browser downloads them in parallel with HTML parsing -->
-    <link rel="preload" href="maplibre-gl.js?v=99" as="script" fetchpriority="high">
-    <link rel="preload" href="maplibre-gl.css?v=99" as="style">
-    <link rel="preload" href="pmtiles.js?v=99" as="script">
-    <link rel="preload" href="app.js?v=99" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.js?v=100" as="script" fetchpriority="high">
+    <link rel="preload" href="maplibre-gl.css?v=100" as="style">
+    <link rel="preload" href="pmtiles.js?v=100" as="script">
+    <link rel="preload" href="app.js?v=100" as="script" fetchpriority="high">
 
     <!-- Google Fonts Async Load (Non-render-blocking, zero SW mismatch) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
@@ -58,8 +58,8 @@
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     </noscript>
-    <link href="maplibre-gl.css?v=99" rel="stylesheet" />
-    <link href="style.css?v=99" rel="stylesheet" />
+    <link href="maplibre-gl.css?v=100" rel="stylesheet" />
+    <link href="style.css?v=100" rel="stylesheet" />
 </head>
 
 <body>
@@ -87,7 +87,7 @@
             <div class="app-title-bar">
                 <span class="app-title-icon">🏔️</span>
                 <span class="app-title-text">Landslide Hazard Zonation Map</span>
-                <span class="app-title-badge">Sri Lanka • v91</span>
+                <span class="app-title-badge">Sri Lanka • v100</span>
             </div>
             <div class="search-box">
                 <div class="search-input-wrapper">
@@ -378,10 +378,10 @@
                 </div>
             </div>
 
-            <!-- Resettlement & Clearance (GIK) Section (Collapsible Subheading) -->
+            <!-- Resettlement & Clearance (Kandy) Section (Collapsible Subheading) -->
             <div class="layer-section">
                 <div class="layer-header">
-                    <h4>📋 Resettlement &amp; Clearance (GIK)</h4>
+                    <h4>📋 Resettlement &amp; Clearance (Kandy)</h4>
                     <span class="icon">▼</span>
                 </div>
                 <div class="layer-content">
@@ -389,9 +389,9 @@
                         <div
                             style="flex:1; display:flex; align-items:center; justify-content:space-between; padding-right:8px;">
                             <span class="layer-label">IRS, LRAB &amp; LRAD Reports</span>
-                            <span id="zoom-gik-reports" title="Click to zoom to GIK Kandy reports"
-                                style="font-size:0.65rem; background:rgba(34,197,94,0.2); color:#4ade80; border:1px solid rgba(34,197,94,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">GIK
-                                · Kandy</span>
+                            <span id="zoom-gik-reports" title="Click to zoom to Kandy Resettlement &amp; Clearance reports"
+                                style="font-size:0.65rem; background:rgba(34,197,94,0.2); color:#4ade80; border:1px solid rgba(34,197,94,0.35); padding:1px 6px; border-radius:4px; font-weight:600; cursor:pointer;">Kandy
+                                · All DS</span>
                         </div>
                         <label class="toggle-switch">
                             <input type="checkbox" id="layer-gik-reports">
@@ -693,15 +693,15 @@
                 </div>
             </div>
 
-            <!-- 3b. Resettlement & Clearance (GIK) -->
+            <!-- 3b. Resettlement & Clearance (Kandy) -->
             <div id="legend-section-gik" class="legend-sub-section open" style="display: none;">
                 <div class="legend-sub-header">
-                    <span class="legend-section-title">Resettlement &amp; Clearance (GIK)</span>
+                    <span class="legend-section-title">Resettlement &amp; Clearance (Kandy)</span>
                     <span class="legend-sub-chevron">▾</span>
                 </div>
                 <div class="legend-sub-body">
-                    <div style="font-size:0.72rem; color:#4ade80; font-weight:600; margin-bottom:4px;">IRS · LRAB · LRAD
-                        Reports</div>
+                    <div style="font-size:0.72rem; color:#4ade80; font-weight:600; margin-bottom:4px;">IRS (GIK) · LRAB &amp; LRAD
+                        (Kandy All DS)</div>
                     <div class="legend-item-row">
                         <span
                             style="width:10px; height:10px; border-radius:50%; background:#22c55e; border:1.5px solid #fff; display:inline-block;"></span>
@@ -912,9 +912,9 @@
 
     <!-- Local MapLibre GL (bundled for instant offline/PWA readiness) -->
     <!-- PERF-MOB-5: defer allows parallel download, executes in order after DOM parse -->
-    <script src="maplibre-gl.js?v=99" defer></script>
-    <script src="pmtiles.js?v=99" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
-    <script src="app.js?v=99" defer></script>
+    <script src="maplibre-gl.js?v=100" defer></script>
+    <script src="pmtiles.js?v=100" defer></script><!-- L5 FIX: version-busted for proper cache invalidation -->
+    <script src="app.js?v=100" defer></script>
 </body>
 
 </html>
